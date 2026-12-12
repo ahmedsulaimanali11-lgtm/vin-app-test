@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>فاحص رقم الشاصي (تجربة)</title>
+<title>فاحص رقم الشاصي</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#17158B">
 <link rel="icon" href="icon-192.png">
@@ -242,7 +242,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 10px 40px rgba(20,20,60,.25)}
 .cmpres{font-weight:700;font-size:14.5px}
 .cmpres.ok{color:var(--ok)} .cmpres.bad{color:var(--bad)}
 
-@media (max-width:520px){#vin{font-size:clamp(14px,4.4vw,18px);letter-spacing:.02em;padding:12px 10px}.tabs{gap:2px;padding:4px}.tab{padding:8px 10px;font-size:13.5px;flex:1 1 auto}}
+@media (max-width:520px){#vin{font-size:clamp(14px,4.4vw,18px);letter-spacing:.02em;padding:12px 10px}.tabs{gap:2px;padding:4px;flex-wrap:wrap;border-radius:20px}.tab{padding:8px 10px;font-size:13.5px;flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -477,7 +477,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 10px 40px rgba(20,20,60,.25)}
  
   <footer>
     <span>يُرسل الرقم أو الصورة إلى خادم الأداة للفحص فقط، ولا تُحفظ الصورة. عند إنشاء بطاقة النتيجة تُحفظ بصمة مشفّرة للرقم لكشف تكراره، وليس الرقم نفسه.</span>
-    <span class="ltr" style="font-size:11.5px">App TEST v1</span>
+    <span class="ltr" style="font-size:11.5px">App v1</span>
     <span>إعداد: النقيب م. أحمد سليمان الخنبولي · قسم فحص الأسلحة والآلات · شرطة أبوظبي · 2026</span>
   </footer>
 </div>
@@ -488,7 +488,7 @@ const $=id=>document.getElementById(id);
 const ARpos=i=>'الخانة '+(i+1);
 let TOKEN=null, ME=null;
 // ---------- الاتصال بالخادم (Apps Script كـ API) ----------
-const API_URL='https://script.google.com/macros/s/AKfycbzAuDCYnCyYgqwnbce2uMaxzvdeCibIVJ0TO-C8tsHre-mZi-HoHuxcsNNlvX38ta6d/exec';   // ← الصق رابط النشر (Web app URL) الذي ينتهي بـ /exec
+const API_URL='https://script.google.com/macros/s/AKfycbwM9rPhSGvdJ5pZcwyZdAg55orIKHG3CGmC_JTf4_c4Z1AbMfEEVVPvKivq320l0PQ4/exec';   // ← الصق رابط النشر (Web app URL) الذي ينتهي بـ /exec
 function api(fn,args){
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:args||[]}),redirect:'follow'})
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
@@ -996,6 +996,7 @@ async function openObd(stamped){
   $('obdErr').textContent='';
   if(!ME||!ME.obd){ $('obdErr').textContent='ليس لديك صلاحية استخدام قارئ OBD. راجع مسؤول الأداة.'; return; }
   if(BLE.busy) return;
+  OBDR=null; drawObd();   // إخفاء نتيجة القراءة السابقة
   $('obdLogTxt').textContent=''; ost('اختر جهاز OBD من القائمة…');
   if(!navigator.bluetooth){ ost('هذا الجهاز لا يدعم القراءة عبر البلوتوث من المتصفح. استخدم جهاز أندرويد مع Chrome.'); $('obdDlg').showModal(); return; }
   BLE.busy=true;
@@ -1339,4 +1340,3 @@ if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator
 </script>
 </body>
 </html>
- 
