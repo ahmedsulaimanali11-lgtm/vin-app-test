@@ -488,7 +488,7 @@ const $=id=>document.getElementById(id);
 const ARpos=i=>'الخانة '+(i+1);
 let TOKEN=null, ME=null;
 // ---------- الاتصال بالخادم (Apps Script كـ API) ----------
-const API_URL='PASTE_API_URL_HERE';   // ← الصق رابط النشر (Web app URL) الذي ينتهي بـ /exec
+const API_URL='https://script.google.com/macros/s/AKfycbzAuDCYnCyYgqwnbce2uMaxzvdeCibIVJ0TO-C8tsHre-mZi-HoHuxcsNNlvX38ta6d/exec';   // ← الصق رابط النشر (Web app URL) الذي ينتهي بـ /exec
 function api(fn,args){
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:args||[]}),redirect:'follow'})
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
