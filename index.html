@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فاحص رقم الشاصي (تجربة)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17158B">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --line:#D8DEE5; --fg:#16202B; --muted:#5B6776;
+  --accent:#1E4E79; --accent-soft:#E3ECF5;
+  --ok:#1D6B45; --ok-soft:#E1F1E8; --bad:#A3311F; --bad-soft:#F8E4E0; --warn:#8A5A00; --warn-soft:#F7EED9; --na:#4A5563; --na-soft:#E8EBEF;
+  --s1:#2F6FA8; --s2:#4F7F3A; --s3:#B4531F; --s4:#7A5AA6; --s5:#55606E;
+  --f-body:'IBM Plex Sans Arabic',Tahoma,'Segoe UI',sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F151C; --surface:#17202A; --line:#2A3542; --fg:#E6EBF1; --muted:#9AA6B4;
+  --accent:#7FB0DE; --accent-soft:#1C2C3D;
+  --ok:#6CC596; --ok-soft:#173326; --bad:#F08C78; --bad-soft:#3A1E19; --warn:#E3B45A; --warn-soft:#352A12; --na:#AEB8C4; --na-soft:#232D38;
+  --s1:#6FA8DC; --s2:#8DC07A; --s3:#EE915E; --s4:#B49AE0; --s5:#9AA6B4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F151C; --surface:#17202A; --line:#2A3542; --fg:#E6EBF1; --muted:#9AA6B4;
+  --accent:#7FB0DE; --accent-soft:#1C2C3D;
+  --ok:#6CC596; --ok-soft:#173326; --bad:#F08C78; --bad-soft:#3A1E19; --warn:#E3B45A; --warn-soft:#352A12; --na:#AEB8C4; --na-soft:#232D38;
+  --s1:#6FA8DC; --s2:#8DC07A; --s3:#EE915E; --s4:#B49AE0; --s5:#9AA6B4; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+dl.facts dd.ltr{text-align:right}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;direction:rtl}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--accent)}
+h1{font-size:28px;line-height:1.3;margin:0;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:var(--f-mono)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px}
+label{font-weight:600;font-size:14px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+#vin{flex:1 1 320px;min-width:0;font-family:var(--f-mono);font-size:22px;letter-spacing:.08em;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);direction:ltr;text-align:left;text-transform:uppercase}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+label.btn{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.hint{font-size:13px;color:var(--muted)}
+.samples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.chip{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.chip .ltr{font-size:12px}
+.verdict{border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;border:1px solid}
+.verdict .v{font-size:22px;font-weight:700}
+.verdict p{margin:0}
+.v-ok{background:var(--ok-soft);border-color:var(--ok);color:var(--fg)} .v-ok .v{color:var(--ok)}
+.v-bad{background:var(--bad-soft);border-color:var(--bad)} .v-bad .v{color:var(--bad)}
+.v-warn{background:var(--warn-soft);border-color:var(--warn)} .v-warn .v{color:var(--warn)}
+.v-na{background:var(--na-soft);border-color:var(--na)} .v-na .v{color:var(--na)}
+.grid-wrap{overflow-x:auto}
+.cells{display:grid;grid-template-columns:repeat(17,minmax(30px,1fr));gap:3px;direction:ltr;min-width:540px}
+.cell{display:flex;flex-direction:column;align-items:center;border-radius:6px;padding:6px 0 4px;background:var(--bg);border-top:4px solid var(--s5)}
+.cell b{font-family:var(--f-mono);font-size:18px;font-weight:600}
+.cell small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cell.sec1{border-top-color:var(--s1)} .cell.sec2{border-top-color:var(--s2)} .cell.sec3{border-top-color:var(--s3);background:var(--accent-soft)} .cell.sec4{border-top-color:var(--s4)}
+.cell.fix{background:#FFE8A3}
+.cell.err b{color:var(--bad);text-decoration:underline wavy}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}
+dl.facts dt{color:var(--muted);font-size:13.5px}
+dl.facts dd{margin:0;font-weight:500;min-width:0}
+ul.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.checks li{display:flex;gap:10px;align-items:baseline}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--na);transform:translateY(-1px)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)} .dot.warn{background:var(--warn)}
+summary{cursor:pointer;font-weight:600}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:var(--bg);font-weight:600}
+.batch-tbl td.vincol{font-family:var(--f-mono);direction:ltr}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
+.p-ok{background:var(--ok-soft);color:var(--ok)} .p-bad{background:var(--bad-soft);color:var(--bad)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-na{background:var(--na-soft);color:var(--na)}
+#batchIn{width:100%;min-height:150px;font-family:var(--f-mono);font-size:14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);direction:ltr;text-transform:uppercase}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.lookup{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.lookup h2{font-size:15px;margin:0}
+.lk-btns{display:flex;flex-wrap:wrap;gap:8px}
+.lk-btns a,.lk-btns button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);background:var(--surface);text-decoration:none;cursor:pointer}
+.lk-btns button.primary{background:var(--accent);color:var(--surface)}
+#nhtsaOut table{font-size:13px} #nhtsaOut td:first-child{color:var(--muted);text-align:right;white-space:nowrap} #nhtsaOut td:last-child{text-align:right;font-weight:600}
+.market{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.market legend{font-weight:600;font-size:13.5px;padding:0 4px}
+.market .opts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.market label{font-weight:500;display:flex;gap:6px;align-items:center;cursor:pointer}
+.market .ltr{font-size:12.5px}
+.notice{border-inline-start:4px solid var(--warn);background:var(--surface);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line)}
+.notice h2{font-size:15px;margin:0}
+.notice ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:3px}
+footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.login{max-width:380px;width:100%;margin:24px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.login h2{margin:0;font-size:19px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld input,.fld select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.fld input.ltrin{direction:ltr;text-align:left}
+.err{color:var(--bad);font-size:13.5px;min-height:1.2em}
+.okmsg{color:var(--ok);font-size:13.5px;min-height:1.2em}
+.userbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13.5px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.users-tbl td{vertical-align:middle}
+.st-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.st-rng{display:flex;flex-wrap:wrap;gap:6px}
+.st-rng .chip[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.st-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (min-width:900px){.st-kpis{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:420px){.st-kpis{grid-template-columns:repeat(2,1fr)}.st-kpi b{font-size:24px}.st-bars{gap:4px}.st-lbls{gap:4px}.st-lbls span{font-size:10px}.st-col small{font-size:10px}}
+.st-kpi{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.st-kpi b{font-size:28px;line-height:1.15}
+.st-kpi span{font-size:13px;color:var(--muted)}
+.st-box{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.st-box h3{margin:0;font-size:15px}
+.st-bars{display:flex;align-items:flex-end;gap:8px;height:190px;border-bottom:1px solid var(--line);direction:ltr}
+.st-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;min-width:0}
+.st-col small{font-size:11.5px;color:var(--fg);font-weight:600}
+.st-stack{width:70%;max-width:46px;display:flex;flex-direction:column;border-radius:5px 5px 0 0;overflow:hidden}
+.st-lbls{display:flex;gap:8px;direction:ltr}
+.st-lbls span{flex:1;text-align:center;font-size:11.5px;color:var(--muted);min-width:0}
+.st-hbar{display:flex;flex-direction:column;gap:4px}
+.st-hbar div.r{display:flex;justify-content:space-between;font-size:13.5px}
+.st-track{height:9px;background:var(--line);border-radius:999px;overflow:hidden}
+.st-track i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.st-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
+.st-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.st-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.users-tbl td.lt{text-align:left;direction:ltr;font-family:var(--f-mono)}
+.users-tbl .acts{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.sm{font:inherit;font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.sm.danger{color:var(--bad);border-color:var(--bad)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);padding:20px;max-width:360px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.seen{border:1px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.seen b{color:var(--warn)}
+.seen p{margin:0;font-size:14px}
+#cardDlg{max-width:720px}
+#cardImg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}
+.card-opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+.card-opts label{font-weight:500;display:flex;gap:6px;align-items:center;cursor:pointer}
+@media (max-width:520px){h1{font-size:23px}#vin{font-size:18px}dl.facts{grid-template-columns:1fr}dl.facts dt{margin-top:4px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== واجهة v35 ===== */
+:root{
+  --brand:#17158B; --brand-soft:#C9CCF2; --bg:#F5F5F7; --surface:#FFFFFF; --line:#E1E3EC; --fg:#1D1F33; --muted:#5E6175;
+  --accent:#4F59B0; --accent-soft:#E4E6F7;
+  --ok:#1E7A4C; --ok-soft:#E3F3EA; --bad:#A3262A; --bad-soft:#FBE7E6; --warn:#9A5B00; --warn-soft:#FFF3DC; --na:#5E6175; --na-soft:#ECEDF3;
+  --s1:#2F6FAB; --s2:#B8975A; --s4:#7A5AA6; --s5:#55606E;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --brand:#12115E; --brand-soft:#AEB2EC; --bg:#0E0F1A; --surface:#181A2B; --line:#2B2E45; --fg:#E7E8F2; --muted:#A0A3B8;
+  --accent:#9CA4F0; --accent-soft:#25284A;
+  --ok:#6CC596; --ok-soft:#163323; --bad:#F08C84; --bad-soft:#3A1C1C; --warn:#E8B860; --warn-soft:#352914; --na:#A0A3B8; --na-soft:#22243A;
+  --s1:#6FA8DC; --s2:#D3B57A; --s4:#B49AE0; --s5:#9AA6B4}}
+:root[data-theme="dark"]{
+  --brand:#12115E; --brand-soft:#AEB2EC; --bg:#0E0F1A; --surface:#181A2B; --line:#2B2E45; --fg:#E7E8F2; --muted:#A0A3B8;
+  --accent:#9CA4F0; --accent-soft:#25284A;
+  --ok:#6CC596; --ok-soft:#163323; --bad:#F08C84; --bad-soft:#3A1C1C; --warn:#E8B860; --warn-soft:#352914; --na:#A0A3B8; --na-soft:#22243A;
+  --s1:#6FA8DC; --s2:#D3B57A; --s4:#B49AE0; --s5:#9AA6B4}
+body{margin:0}
+.topbar{background:var(--brand);color:#fff;box-shadow:0 2px 10px rgba(23,21,139,.25)}
+.topin{max-width:880px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.tb-txt{display:flex;flex-direction:column;gap:2px}
+.topbar .eyebrow{color:var(--brand-soft);font-size:12.5px}
+.topbar h1{color:#fff;font-size:24px}
+.topbar .userbar{color:#fff;gap:6px 12px}
+.topbar .linkbtn{color:var(--brand-soft);text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px}
+.topbar .linkbtn:hover{color:#fff;border-color:#fff}
+.avatar{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.wrap{padding-block:20px 48px}
+.lead{max-width:none}
+.btn{background:var(--accent);border-color:var(--accent);border-radius:999px;padding:10px 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:var(--surface);color:var(--accent)}
+a.btn{text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.tabs{border-bottom:0;background:var(--surface);border-radius:999px;padding:5px;gap:4px;box-shadow:0 1px 3px rgba(20,20,60,.08)}
+.tab{border:0;border-radius:999px;padding:9px 16px;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--accent);color:#fff}
+.panel{border:0;border-radius:18px;box-shadow:0 1px 3px rgba(20,20,60,.08)}
+#vin{background:var(--surface);border-radius:12px;padding:12px 14px;flex-basis:200px}
+#vin:focus{border-color:var(--accent)}
+#batchIn,.fld input,.fld select{border-radius:12px;background:var(--surface)}
+.chip{background:var(--surface)}
+.verdict{display:grid;grid-template-columns:52px 1fr;column-gap:14px;align-items:center;border:0;border-radius:18px;padding:18px 20px}
+.verdict::before{content:"";grid-row:1 / span 2;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18) center/28px no-repeat}
+.verdict .v{font-size:25px;line-height:1.25}
+.verdict p{font-size:14px}
+.v-ok{background:var(--ok);color:#fff} .v-ok .v{color:#fff}
+.v-bad{background:var(--bad);color:#fff} .v-bad .v{color:#fff}
+.v-warn{background:var(--warn-soft);color:var(--fg)} .v-warn .v{color:var(--warn)}
+.v-na{background:var(--na-soft);color:var(--fg)} .v-na .v{color:var(--na)}
+.v-ok::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.v-bad::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 6v8'/%3E%3Cpath d='M12 18.5v.01'/%3E%3C/svg%3E")}
+.v-warn::before{background-color:rgba(154,91,0,.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A5B00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E")}
+.v-na::before{background-color:var(--surface);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E6175' stroke-width='1.9' stroke-linecap='round'%3E%3Crect x='3' y='7' width='18' height='10' rx='2'/%3E%3Cpath d='M7 12h10'/%3E%3C/svg%3E")}
+.cell{border-radius:6px;background:var(--bg)}
+@media (max-width:600px){.cells{min-width:0;grid-template-columns:repeat(17,minmax(0,1fr));gap:2px}.cell{padding:5px 0 3px;border-top-width:3px}.cell b{font-size:14px}.cell small{font-size:9px}}
+.seen{border:0;border-inline-start:5px solid var(--warn);border-radius:14px}
+.lookup,.st-box,.market{border-radius:14px}
+.notice{border-radius:14px;border-color:var(--line)}
+.login{border:0;border-radius:22px;box-shadow:0 1px 3px rgba(20,20,60,.08);padding:26px 24px;margin-top:8px}
+.login h2{text-align:center;color:var(--brand);font-size:21px}
+.login .hint{text-align:center}
+.lg-ico{width:76px;height:76px;border-radius:50%;background:var(--accent-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;margin:0 auto 2px}
+:root[data-theme="dark"] .lg-ico{color:var(--accent)}
+.login .btn{width:100%;margin-top:6px}
+th{background:var(--accent-soft)}
+table{border-radius:10px}
+dialog{border:0;border-radius:18px;box-shadow:0 10px 40px rgba(20,20,60,.25)}
+.st-kpi{border-radius:14px;background:var(--surface)}
+.st-box{background:var(--surface)}
+.sm{border-radius:999px;padding:4px 10px}
+@media (max-width:520px){.topbar h1{font-size:20px}.topin{padding-top:14px;padding-bottom:12px}.topbar .userbar{width:100%}.verdict{grid-template-columns:44px 1fr;padding:16px}.verdict::before{width:44px;height:44px;background-size:24px}.verdict .v{font-size:22px}}
+
+.obdbox{border:0;border-inline-start:5px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.obdbox h3{margin:0;font-size:15.5px;color:var(--brand)}
+:root[data-theme="dark"] .obdbox h3{color:var(--accent)}
+.obd-meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;font-size:13.5px;margin:0}
+.obd-meta dt{color:var(--muted)} .obd-meta dd{margin:0;font-weight:600}
+@media (max-width:520px){.obd-meta{grid-template-columns:1fr;gap:0}.obd-meta dd{margin-bottom:6px;overflow-wrap:anywhere}}
+.cmp{display:flex;flex-direction:column;gap:4px;direction:ltr;font-family:var(--f-mono);font-size:16px;overflow-x:auto}
+@media (max-width:520px){.cmp{font-size:13.5px;overflow-x:visible}}
+.cmp div{display:flex;gap:2px;align-items:center;white-space:nowrap}
+.cmp div{flex-wrap:wrap}
+.cmp .dg{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:1px;margin:0;width:100%;flex-basis:100%;max-width:26em}
+.cmp em{font-style:normal;font-family:var(--f-body);font-size:12.5px;color:var(--muted);flex-basis:100%;direction:rtl;text-align:right;margin-top:4px}
+.cmp span{display:block;text-align:center;border-radius:4px;min-width:0}
+.cmp span.mm{background:var(--bad);color:#fff}
+.cmpres{font-weight:700;font-size:14.5px}
+.cmpres.ok{color:var(--ok)} .cmpres.bad{color:var(--bad)}
+
+@media (max-width:520px){#vin{font-size:clamp(14px,4.4vw,18px);letter-spacing:.02em;padding:12px 10px}.tabs{gap:2px;padding:4px}.tab{padding:8px 10px;font-size:13.5px;flex:1 1 auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topin">
+    <div class="tb-txt">
+      <span class="eyebrow">فحص مبدئي لرقم الشاصي</span>
+      <h1>فاحص رقم الشاصي</h1>
+    </div>
+    <div class="userbar" id="userbar" hidden>
+      <span class="avatar" id="uavatar" aria-hidden="true"></span>
+      <span><b id="uname"></b></span>
+      <button type="button" class="linkbtn" id="btnPw">تغيير كلمة المرور</button>
+      <button type="button" class="linkbtn" id="btnOut">تسجيل الخروج</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <p class="lead" id="lead" hidden>فحص مبدئي يتحقق من سلامة رقم الشاصي. النتيجة «لم يجتز التحقق» تعني أن الرقم يستدعي الإحالة للفحص الفني، وعند وجود أي اشتباه آخر يُحال الرقم كذلك.</p>
+ 
+  <form class="login" id="login" autocomplete="on">
+    <div class="lg-ico" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+    <h2>تسجيل الدخول</h2>
+    <span class="hint">الأداة مخصصة للمستخدمين المصرّح لهم فقط.</span>
+    <div class="fld"><label for="lgUser">اسم المستخدم</label><input id="lgUser" class="ltrin" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
+    <div class="fld"><label for="lgPass">كلمة المرور</label><input id="lgPass" class="ltrin" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit" id="lgBtn">دخول</button>
+    <span class="err" id="lgErr" aria-live="polite"></span>
+  </form>
+ 
+  <div id="app" hidden style="display:flex;flex-direction:column;gap:20px">
+ 
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-single" aria-selected="true" aria-controls="single">فحص رقم واحد</button>
+    <button class="tab" role="tab" id="tab-batch" aria-selected="false" aria-controls="batch">فحص قائمة أرقام</button>
+    <button class="tab" role="tab" id="tab-obd" aria-selected="false" aria-controls="obd" hidden>فحص OBD</button>
+    <button class="tab" role="tab" id="tab-admin" aria-selected="false" aria-controls="admin" hidden>إدارة المستخدمين</button>
+    <button class="tab" role="tab" id="tab-stats" aria-selected="false" aria-controls="stats" hidden>الإحصائيات</button>
+  </div>
+ 
+  <section id="single" class="panel" role="tabpanel" aria-labelledby="tab-single">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label for="vin">رقم الشاصي (17 خانة)</label>
+      <div class="inrow">
+        <input id="vin" maxlength="40" autocomplete="off" spellcheck="false" inputmode="latin" value="" placeholder="أدخل رقم الشاصي">
+        <button class="btn ghost" id="clear" type="button">مسح</button>
+      </div>
+      <div class="inrow">
+        <label class="btn" for="camIn">📷 تصوير الرقم</label>
+        <label class="btn ghost" for="picIn">🖼 اختيار صورة</label>
+        <input id="camIn" type="file" accept="image/*" capture="environment" hidden>
+        <input id="picIn" type="file" accept="image/*" hidden>
+      </div>
+      <span class="hint" id="ocrMsg" aria-live="polite"></span>
+      <div class="samples" id="ocrPick" hidden></div>
+      <span class="hint">تُحذف المسافات والشرطات تلقائياً، والنتيجة تظهر أثناء الكتابة. عند التصوير راجع الرقم المستخرج قبل الاعتماد عليه.</span>
+    </div>
+ 
+    <div id="verdict" class="verdict v-na" aria-live="polite"><span class="v">—</span><p></p></div>
+ 
+    <div class="seen" id="seenBox" hidden aria-live="polite">
+      <b>تنبيه: هذا الرقم سبق تسجيله في الأداة</b>
+      <p id="seenTxt"></p>
+      <p>إذا كان التسجيل السابق لمركبة أخرى، فقد يكون الرقم منسوخاً من مركبة ثانية، ويُحال الرقم والمركبة للفحص الفني.</p>
+      <div class="inrow" id="seenAdm" hidden><button type="button" class="sm danger" id="btnUnreg">إزالة هذا الرقم من السجل</button><span class="hint" id="unregMsg"></span></div>
+    </div>
+ 
+    <div class="inrow" id="cardRow" hidden>
+      <button class="btn" type="button" id="btnCard">بطاقة النتيجة (للتقرير)</button>
+      <button class="btn ghost" type="button" id="btnObdMatch" hidden>مطابقة مع كمبيوتر المركبة (OBD)</button>
+      <span class="hint">تعرض الرقم والنتيجة وصورة الرقم فقط، لإرفاقها في التقرير. عند إنشائها يُسجَّل الرقم في سجل الأرقام المفحوصة.</span>
+    </div>
+ 
+    <section class="obdbox" id="obdBox" hidden aria-live="polite">
+      <h3>مطابقة الرقم مع كمبيوتر المركبة (OBD)</h3>
+      <span class="cmpres" id="cmpRes"></span>
+      <div class="cmp" id="cmpRows" hidden></div>
+      <dl class="obd-meta" id="obdMeta"></dl>
+      <div class="inrow"><button type="button" class="btn" id="obdCardBtn">بطاقة المطابقة (للتقرير)</button><button type="button" class="btn ghost" id="obdClose">إخفاء</button></div>
+    </section>
+
+    <div class="grid-wrap"><div class="cells" id="cells"></div></div>
+ 
+    <section class="lookup" id="lookup" hidden>
+      <h2>البحث عن المركبة المرتبطة بالرقم</h2>
+      <span class="hint">قارن الصور والبيانات بالمركبة التي أمامك: اختلاف اللون أو الطراز أو المحرك يستدعي الإحالة للفحص الفني.</span>
+      <div class="lk-btns">
+        <a id="lkImg" target="_blank" rel="noopener noreferrer">صور المركبة (بحث قوقل)</a>
+        <button type="button" id="lkDecode" class="primary">بيانات المصنع من NHTSA</button>
+      </div>
+      <span class="hint" id="lkMsg" aria-live="polite"></span>
+      <div class="tbl" id="nhtsaOut"></div>
+      <span class="hint">الصور والسجلات من مواقع تجارية للاسترشاد فقط، وعدم ظهور صور لا يعني أن الرقم سليم. عند الضغط على أي زر في هذا القسم يُرسل الرقم إلى الموقع المختار.</span>
+    </section>
+ 
+    <dl class="facts" id="facts"></dl>
+    <ul class="checks" id="checks"></ul>
+ 
+  </section>
+ 
+  <section id="batch" class="panel" role="tabpanel" aria-labelledby="tab-batch" hidden>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label for="batchIn">ألصق الأرقام، رقم في كل سطر أو مفصولة بفواصل</label>
+      <div class="inrow">
+        <label class="btn" for="picBatch">📷 قراءة الأرقام من صورة</label>
+        <input id="picBatch" type="file" accept="image/*" hidden>
+      </div>
+      <span class="hint" id="batchOcrMsg" aria-live="polite">صوّر جدولاً أو قائمة أرقام، وتُضاف الأرقام المقروءة إلى المربع، كل رقم في سطر.</span>
+      <textarea id="batchIn" spellcheck="false" placeholder="رقم في كل سطر"></textarea>
+      <div class="inrow">
+        <button class="btn" id="runBatch" type="button">فحص القائمة</button>
+        <button class="btn ghost" id="copyBatch" type="button">نسخ النتائج</button>
+        <button class="btn ghost" id="listCard" type="button" hidden>بطاقة القائمة كاملة</button>
+        <span class="hint" id="copyMsg" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="counts" id="counts"></div>
+    <div class="tbl"><table class="batch-tbl" id="batchTbl"></table></div>
+  </section>
+ 
+  <section id="obd" class="panel" role="tabpanel" aria-labelledby="tab-obd" hidden>
+    <h2 style="margin:0;font-size:17px">قراءة رقم الشاصي من كمبيوتر المركبة (OBD-II)</h2>
+    <ol style="margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px">
+      <li>أدخل الرقم المتواجد على المركبة في تبويب «فحص رقم واحد».</li>
+      <li>ركّب جهاز OBD في المنفذ وشغّل الإشعال بدون تشغيل المحرك، وتأكد أن البلوتوث شغّال (أندرويد).</li>
+      <li>اضغط «مطابقة مع كمبيوتر المركبة (OBD)» واختر الجهاز من القائمة (مثل OBDII). عند أول استخدام اسمح بإذن «الأجهزة القريبة».</li>
+      <li>تظهر المطابقة تحت رقم الشاصي تلقائياً.</li>
+    </ol>
+    <div class="inrow"><button class="btn" type="button" id="btnObd">مطابقة الرقم الحالي مع OBD</button></div>
+    <span class="err" id="obdErr" aria-live="polite"></span>
+    <span class="hint">القارئ يرسل أوامر قراءة فقط، ولا يمسح الأعطال ولا يغيّر أي شيء في المركبة.</span>
+  </section>
+ 
+  <section id="stats" class="panel" role="tabpanel" aria-labelledby="tab-stats" hidden>
+    <div class="st-head">
+      <div class="st-rng" id="stRange">
+        <button class="chip" type="button" data-r="month" aria-pressed="false">هذا الشهر</button>
+        <button class="chip" type="button" data-r="3m" aria-pressed="false">آخر 3 أشهر</button>
+        <button class="chip" type="button" data-r="year" aria-pressed="false">هذه السنة</button>
+        <button class="chip" type="button" data-r="all" aria-pressed="true">منذ البداية</button>
+      </div>
+      <div class="inrow"><button class="btn ghost" type="button" id="stCsv">تصدير Excel</button><button class="btn" type="button" id="stImg">حفظ كصورة</button></div>
+    </div>
+    <span class="hint" id="stMsg" aria-live="polite"></span>
+    <div class="st-kpis" id="stKpis"></div>
+    <div class="st-box"><h3>الفحوص حسب الشهر</h3>
+      <div class="st-leg"><span><i style="background:var(--accent)"></i>اجتاز التحقق</span><span><i style="background:#E3893B"></i>لم يجتز التحقق</span></div>
+      <div class="st-bars" id="stBars"></div><div class="st-lbls" id="stLbls"></div></div>
+    <div class="st-two">
+      <div class="st-box"><h3>الفحوص حسب الصانع</h3><div id="stMakers" style="display:flex;flex-direction:column;gap:9px"></div></div>
+      <div class="st-box"><h3>طريقة إدخال الرقم</h3><div id="stSrc" style="display:flex;flex-direction:column;gap:9px"></div></div>
+    </div>
+    <div class="st-box"><h3>نشاط المستخدمين</h3><div class="tbl" style="margin-top:0"><table id="stUsers"></table></div></div>
+    <span class="hint">تُعد الأرقام المكتملة فقط، ويُعد الرقم مرة واحدة إذا فحصه نفس المستخدم أكثر من مرة في نفس اليوم. لا تُعرض أرقام الشاصي ولا بيانات القضايا.</span>
+  </section>
+ 
+  <section id="admin" class="panel" role="tabpanel" aria-labelledby="tab-admin" hidden>
+    <h2 style="margin:0;font-size:17px">طلبات إزالة أرقام من السجل</h2>
+    <div class="tbl" style="margin-top:0"><table class="users-tbl" id="reqTbl"></table></div>
+    <span class="hint" id="reqMsg" aria-live="polite"></span>
+    <h2 style="margin:0;font-size:17px">إضافة مستخدم</h2>
+    <form id="addForm" class="adm-grid" autocomplete="off">
+      <div class="fld"><label for="nuUser">اسم المستخدم (إنجليزي)</label><input id="nuUser" class="ltrin" autocapitalize="off" spellcheck="false" required></div>
+      <div class="fld"><label for="nuName">الاسم والرتبة</label><input id="nuName" required></div>
+      <div class="fld"><label for="nuPass">كلمة المرور المؤقتة</label><input id="nuPass" class="ltrin" required minlength="8"></div>
+      <div class="fld"><label for="nuRole">الصلاحية</label><select id="nuRole"><option value="0">مستخدم</option><option value="1">مسؤول</option></select></div>
+      <label style="display:flex;gap:6px;align-items:center;font-weight:500;padding-bottom:10px"><input type="checkbox" id="nuObd"> صلاحية قارئ OBD</label>
+      <button class="btn" type="submit">إضافة</button>
+    </form>
+    <span class="err" id="admErr" aria-live="polite"></span><span class="okmsg" id="admOk" aria-live="polite"></span>
+    <h2 style="margin:0;font-size:17px">المستخدمون</h2>
+    <div class="tbl" style="margin-top:0"><table class="users-tbl" id="usersTbl"></table></div>
+    <div class="inrow"><button class="btn ghost" type="button" id="btnLog">فتح سجل الاستخدام</button></div>
+    <span class="hint">السجل يحفظ التاريخ والوقت والمستخدم والعملية وعدد الأرقام فقط، ولا يحفظ أرقام الشاصي.</span>
+  </section>
+ 
+  <section class="notice">
+    <h2>كيف تُقرأ النتيجة</h2>
+    <ul>
+      <li><b>لم يجتز التحقق:</b> يُحال الرقم والمركبة إلى المختبر الجنائي للفحص الفني. النتيجة ليست دليل إدانة، بل سبب كافٍ للفحص.</li>
+      <li><b>اجتاز التحقق:</b> يُستكمل الإجراء المعتاد، وعند وجود أي اشتباه آخر يُحال الرقم والمركبة للفحص الفني.</li>
+      <li><b>تحقق من الإدخال:</b> الرقم المُدخل غير مكتمل أو غير صحيح، فيُعاد قراءته من المركبة. إذا تكررت النتيجة بعد التأكد من الرقم، يُحال الرقم والمركبة للفحص الفني.</li>
+    </ul>
+  </section>
+  </div>
+ 
+  <dialog id="obdDlg">
+    <h2 style="margin:0 0 8px;font-size:17px">قراءة رقم الشاصي من كمبيوتر المركبة</h2>
+    <p id="obdSt" style="font-weight:700;margin:0 0 10px">—</p>
+    <details><summary class="hint">السجل التقني</summary><pre id="obdLogTxt" style="direction:ltr;text-align:left;font-size:11px;background:#16202B;color:#cfe;padding:10px;border-radius:8px;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0"></pre></details>
+    <div class="inrow" style="margin-top:12px"><button type="button" class="btn ghost" id="obdDlgClose">إغلاق</button></div>
+  </dialog>
+  <dialog id="cardDlg">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:17px">بطاقة النتيجة</h2>
+      <img id="cardImg" alt="بطاقة نتيجة فحص رقم الشاصي">
+      <div class="card-opts" id="cardOpts">
+        <label><input type="checkbox" id="cardPhoto" checked> تضمين صورة الرقم</label>
+        <label class="btn ghost" for="cardCamIn" style="font-size:13.5px;padding:6px 12px">📷 تصوير</label>
+        <label class="btn ghost" for="cardPicIn" style="font-size:13.5px;padding:6px 12px">إرفاق صورة أخرى</label>
+        <input id="cardCamIn" type="file" accept="image/*" capture="environment" hidden>
+        <input id="cardPicIn" type="file" accept="image/*" hidden>
+      </div>
+      <span class="hint" id="cardMsg" aria-live="polite"></span>
+      <span class="hint">للحفظ في الصور: اضغط مطولاً على البطاقة واختر «حفظ الصورة»، أو استخدم زر «مشاركة». الصورة تبقى في جهازك ولا تُرسل إلى أي مكان.</span>
+      <div class="inrow"><button class="btn" type="button" id="cardShare" hidden>مشاركة / حفظ في الصور</button><a class="btn ghost" id="cardSave" download="VIN_Result.png">حفظ كملف</a><button class="btn ghost" type="button" id="cardClose">إغلاق</button></div>
+    </div>
+  </dialog>
+ 
+  <dialog id="unregDlg">
+    <form id="unregForm" style="display:flex;flex-direction:column;gap:10px" autocomplete="off">
+      <h2 style="margin:0;font-size:17px" id="unregTitle">إزالة رقم من السجل</h2>
+      <span class="ltr" id="unregVin" style="font-size:16px"></span>
+      <span class="hint" id="unregHint">تُحذف كل تسجيلات هذا الرقم من السجل. تُستخدم فقط إذا سُجّل الرقم بالخطأ.</span>
+      <div class="fld"><label for="unregReason">سبب الإزالة</label>
+        <select id="unregReason"><option value="">اختر السبب</option><option>تسجيل بالخطأ</option><option>رقم تجريبي أو تدريبي</option><option>إعادة فحص لنفس المركبة</option><option value="other">سبب آخر</option></select></div>
+      <div class="fld" id="unregOtherF" hidden><label for="unregOther">اكتب السبب</label><input id="unregOther" maxlength="200"></div>
+      <span class="err" id="unregErr" aria-live="polite"></span>
+      <div class="inrow"><button class="btn" type="submit" id="unregGo" style="background:var(--bad);border-color:var(--bad)">إزالة</button><button class="btn ghost" type="button" id="unregCancel">إلغاء</button></div>
+    </form>
+  </dialog>
+ 
+  <dialog id="pwDlg">
+    <form id="pwForm" style="display:flex;flex-direction:column;gap:10px" autocomplete="off">
+      <h2 style="margin:0;font-size:17px" id="pwTitle">تغيير كلمة المرور</h2>
+      <div class="fld" id="pwOldF"><label for="pwOld">كلمة المرور الحالية</label><input id="pwOld" class="ltrin" type="password" autocomplete="current-password"></div>
+      <div class="fld"><label for="pwNew">كلمة المرور الجديدة (8 خانات أو أكثر)</label><input id="pwNew" class="ltrin" type="password" autocomplete="new-password" minlength="8" required></div>
+      <span class="err" id="pwErr" aria-live="polite"></span>
+      <div class="inrow"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" id="pwCancel">إلغاء</button></div>
+    </form>
+  </dialog>
+ 
+  <footer>
+    <span>يُرسل الرقم أو الصورة إلى خادم الأداة للفحص فقط، ولا تُحفظ الصورة. عند إنشاء بطاقة النتيجة تُحفظ بصمة مشفّرة للرقم لكشف تكراره، وليس الرقم نفسه.</span>
+    <span class="ltr" style="font-size:11.5px">App TEST v1</span>
+    <span>إعداد: النقيب م. أحمد سليمان الخنبولي · قسم فحص الأسلحة والآلات · شرطة أبوظبي · 2026</span>
+  </footer>
+</div>
+ 
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const ARpos=i=>'الخانة '+(i+1);
+let TOKEN=null, ME=null;
+// ---------- الاتصال بالخادم (Apps Script كـ API) ----------
+const API_URL='PASTE_API_URL_HERE';   // ← الصق رابط النشر (Web app URL) الذي ينتهي بـ /exec
+function api(fn,args){
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:args||[]}),redirect:'follow'})
+    .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(d=>{ if(!d||!d.ok) throw new Error((d&&d.e)||'خطأ غير معروف'); return d.r; });
+}
+function netMsg(m){ return /Failed to fetch|NetworkError|HTTP \d|JSON/.test(m)?'تعذّر الاتصال بالخادم. تأكد من الإنترنت ثم أعد المحاولة.':m; }
+function call(fn,args,ok,fail){
+  api(fn,args).then(r=>{ if(ok) ok(r); }).catch(e=>{
+    const m=(e&&e.message)||String(e);
+    if(m.indexOf('AUTH')>=0){ signedOut('انتهت الجلسة، سجّل الدخول مرة ثانية.'); return; }
+    if(fail) fail(netMsg(m));
+  });
+}
+const LOOK={O:'0',Q:'0',I:'1'};
+function cleanInfo(s){const fix=[];const v=(s||'').replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x660)).toUpperCase().replace(/[^A-Z0-9]/g,'');return {v,fix};}
+const clean=s=>cleanInfo(s).v;
+let FIX=[];
+function verdictFor(r){
+  if(!r||!r.vin) return ['v-na','—','أدخل رقم الشاصي أو صوّره للبدء.'];
+  if(r.status==='len') return ['v-warn','تحقق من الإدخال', r.invalid.length?'الرقم المُدخل غير صحيح. راجعه كما هو مكتوب على المركبة.':'عدد الخانات '+r.len+' والمطلوب 17. راجع الرقم كما هو مكتوب على المركبة.'];
+  if(r.status==='ok') return ['v-ok','اجتاز التحقق','الرقم اجتاز التحقق. عند وجود أي اشتباه آخر في المركبة أو مستنداتها، يُحال إلى المختبر الجنائي للفحص الفني.'];
+  return ['v-bad','لم يجتز التحقق','الرقم يستدعي الإحالة. يُحال الرقم والمركبة إلى المختبر الجنائي للفحص الفني.'];
+}
+function sec(i){return i<3?'sec1':i<9?'sec2':i<11?'sec4':''}
+function showError(){const vd=$('verdict');vd.className='verdict v-warn';vd.querySelector('.v').textContent='تعذّر الفحص';vd.querySelector('p').textContent='تحقق من اتصال الإنترنت ثم أعد المحاولة.';}
+ 
+let seq=0, timer=null, cur=null, SRC='manual', BSRC='list';
+function requestSingle(){
+  clearTimeout(timer);
+  const raw=$('vin').value;
+  const ci=cleanInfo(raw); const v=ci.v; FIX=ci.fix;
+  if(FIX.length||/[^A-Za-z0-9\s\-_.]/.test(raw)) $('vin').value=v;
+  if(!v){ drawSingle(null); return; }
+  const vd=$('verdict'); vd.className='verdict v-na'; vd.querySelector('.v').textContent='…'; vd.querySelector('p').textContent='جارٍ الفحص';
+  timer=setTimeout(()=>{
+    const my=++seq;
+    call('check',[TOKEN,[v],SRC],res=>{ syncReg(res); if(my===seq) drawSingle(res[0]); },()=>{ if(my===seq) showError(); });
+  },250);
+}
+function drawSingle(r){
+  cur=r;
+  const [cls,head,msg]=verdictFor(r);
+  const vd=$('verdict'); vd.className='verdict '+cls; vd.querySelector('.v').textContent=head; vd.querySelector('p').textContent=msg;
+  r=r||{vin:'',len:0,invalid:[]};
+  const lk=$('lookup'); const okLen=r.len===17&&!r.invalid.length;
+  lk.hidden=!okLen;
+  if(okLen&&lk.dataset.vin!==r.vin){
+    lk.dataset.vin=r.vin; const q=encodeURIComponent(r.vin);
+    $('lkImg').href='https://www.google.com/search?tbm=isch&q='+q;
+    $('nhtsaOut').innerHTML=''; $('lkMsg').textContent='';
+  }
+  const cells=$('cells'); cells.innerHTML='';
+  for(let i=0;i<17;i++){
+    const c=r.vin[i]||'';
+    const d=document.createElement('div');
+    d.className='cell '+sec(i)+(r.invalid.includes(i)?' err':'')+(FIX.includes(i)?' fix':'');
+    d.innerHTML='<b></b><small>'+(i+1)+'</small>'; d.querySelector('b').textContent=c||'·';
+    cells.appendChild(d);
+  }
+  const f=$('facts'); f.innerHTML='';
+  const add=(k,v,ltr)=>{const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;if(ltr)dd.className='ltr';f.append(dt,dd);};
+  if(r.vin){
+    add('الرقم بعد التنظيف',r.vin,true);
+    add('دولة الصانع',r.region);
+    if(r.len===17){
+      add('معرّف الصانع',r.vin.slice(0,3),true);
+      add('سنة الموديل',r.year?r.yearText:'غير محددة');
+      add('رمز المصنع',r.vin[10],true);
+      add('الرقم المختصر',r.vin.slice(10),true);
+    }
+  }
+  const full=r.status==='ok'||r.status==='bad';
+  $('cardRow').hidden=!full; $('btnObdMatch').hidden=!(full&&ME&&ME.obd);
+  drawSeen(full?r:null);
+  const ul=$('checks'); ul.innerHTML='';
+  const chk=(st,t)=>{const li=document.createElement('li');li.innerHTML='<span class="dot '+st+'"></span><span></span>';li.lastChild.textContent=t;ul.appendChild(li);};
+  if(r.vin){
+    chk(r.len===17?'ok':'warn','عدد الخانات: '+r.len+' من 17');
+    if(r.status!=='len') chk(r.status==='ok'?'ok':'bad','نتيجة التحقق: '+(r.status==='ok'?'اجتاز':'لم يجتز'));
+  }
+}
+ 
+// ---------- سجل الأرقام المفحوصة ----------
+const REG={};
+// إذا أكد الخادم أن الرقم غير موجود في السجل (مثلاً بعد الموافقة على إزالته)، يُنسى التسجيل المحفوظ في هذه الجلسة
+function syncReg(res){ (res||[]).forEach(r=>{ if((r.status==='ok'||r.status==='bad')&&!r.seen&&Object.prototype.hasOwnProperty.call(REG,r.vin)) delete REG[r.vin]; }); }   // الأرقام المسجلة في هذه الجلسة: vin -> حالة السجل قبل تسجيلها
+function priorSeen(r){
+  // يعيد التسجيلات السابقة فقط (بدون التسجيل الذي تم من هذه الشاشة)
+  if(!r) return null;
+  if(Object.prototype.hasOwnProperty.call(REG,r.vin)) return REG[r.vin];
+  return r.seen||null;
+}
+function seenText(s){
+  return 'سُجّل '+(s.n===1?'مرة واحدة':s.n===2?'مرتين':s.n+' مرات')+' من قبل'+(s.first?'، أول تسجيل بتاريخ '+s.first:'')+(s.n>1&&s.last?'، وآخر تسجيل بتاريخ '+s.last:'')+'.';
+}
+function drawSeen(r){
+  const s=priorSeen(r);
+  $('seenBox').hidden=!s;
+  if(!s) return;
+  $('seenTxt').textContent=seenText(s);
+  $('seenAdm').hidden=false; $('unregMsg').textContent='';
+  const adm=ME&&ME.admin;
+  $('btnUnreg').hidden=!!(s.req&&!adm);
+  $('btnUnreg').textContent=adm?'إزالة هذا الرقم من السجل':'طلب إزالة الرقم من السجل';
+  if(s.req) $('unregMsg').textContent='يوجد طلب إزالة لهذا الرقم قيد مراجعة المسؤول.';
+}
+// ---------- إزالة رقم من السجل (للمسؤول) ----------
+let UNREG=null;
+function openUnreg(v){
+  const adm=ME&&ME.admin;
+  $('unregTitle').textContent=adm?'إزالة رقم من السجل':'طلب إزالة رقم من السجل';
+  $('unregHint').textContent=adm?'تُحذف كل تسجيلات هذا الرقم من السجل. تُستخدم فقط إذا سُجّل الرقم بالخطأ.':'يُرسل الطلب مع السبب إلى مسؤول الأداة، ويُحذف الرقم من السجل بعد موافقته.';
+  $('unregGo').textContent=adm?'إزالة':'إرسال الطلب';
+  UNREG=v; $('unregVin').textContent=v; $('unregReason').value=''; $('unregOther').value=''; $('unregOtherF').hidden=true; $('unregErr').textContent='';
+  $('unregDlg').showModal();
+}
+function markReq(v){
+  const set=x=>{ if(x&&x.vin===v){ if(x.seen) x.seen.req=true; } };
+  lastBatch.forEach(set); set(cur);
+  if(REG[v]) REG[v].req=true;
+  if(cur&&cur.vin===v) drawSeen(cur);
+  drawBatch();
+}
+function afterUnreg(v){
+  delete REG[v];
+  lastBatch.forEach(r=>{ if(r.vin===v) delete r.seen; });
+  if(cur&&cur.vin===v){ delete cur.seen; drawSeen(cur); }
+  drawBatch();
+}
+$('unregReason').addEventListener('change',()=>{ $('unregOtherF').hidden=$('unregReason').value!=='other'; });
+$('unregCancel').addEventListener('click',()=>$('unregDlg').close());
+$('unregForm').addEventListener('submit',e=>{
+  e.preventDefault(); $('unregErr').textContent='';
+  const sel=$('unregReason').value, why=sel==='other'?$('unregOther').value.trim():sel;
+  if(!why){ $('unregErr').textContent='اختر سبب الإزالة.'; return; }
+  const v=UNREG;
+  if(ME&&ME.admin){
+    call('adminUnregister',[TOKEN,v,why],()=>{ $('unregDlg').close(); afterUnreg(v); $('unregMsg').textContent='تمت الإزالة.'; $('copyMsg').textContent='أُزيل '+v+' من السجل.'; loadReqCount(); },m=>$('unregErr').textContent=m);
+  }else{
+    call('requestUnregister',[TOKEN,v,why],()=>{ $('unregDlg').close(); markReq(v); $('copyMsg').textContent='أُرسل طلب إزالة '+v+' إلى المسؤول.'; },m=>$('unregErr').textContent=m);
+  }
+});
+$('btnUnreg').addEventListener('click',()=>{ if(cur) openUnreg(cur.vin); });
+ 
+// ---------- بطاقة النتيجة ----------
+let PHOTO=null;   // {url, vin} آخر صورة قُرئ منها الرقم، تبقى في المتصفح فقط
+let EXTRA=null;   // صورة أُرفقت يدوياً في نافذة البطاقة
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+async function buildCard(r,photoUrl){
+  try{ await document.fonts.ready; }catch(e){}
+  const F="'IBM Plex Sans Arabic',Tahoma,sans-serif", M="'IBM Plex Mono',Menlo,Consolas,monospace";
+  const W=1200, P=48, INK='#1A1A1A', GRAY='#6B6B6B', LINE='#9A9A9A';
+  let img=null; if(photoUrl){ try{ img=await loadImg(photoUrl); }catch(e){ img=null; } }
+  let ih=0, iw=0;
+  if(img){ const k=Math.min((W-2*P)/img.naturalWidth, 720/img.naturalHeight); iw=Math.round(img.naturalWidth*k); ih=Math.round(img.naturalHeight*k); }
+  const cw=(W-2*P)/17, rh1=86, rh2=34;
+  const H=P+50+24+rh1+rh2+36+86+(img?36+ih:0)+P;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+  let y=P;
+  // العنوان
+  x.direction='rtl'; x.textAlign='right'; x.textBaseline='top'; x.fillStyle=INK;
+  x.font='600 34px '+F; x.fillText('نتيجة فحص رقم الشاصي',W-P,y);
+  y+=50; x.fillStyle=LINE; x.fillRect(P,y,W-2*P,1.5);
+  y+=24;
+  // جدول الخانات: صف للرقم وصف لأرقام الخانات
+  x.lineWidth=1.5; x.strokeStyle=LINE;
+  x.strokeRect(P,y,W-2*P,rh1+rh2);
+  x.beginPath(); x.moveTo(P,y+rh1); x.lineTo(W-P,y+rh1); x.stroke();
+  for(let i=1;i<17;i++){ x.beginPath(); x.moveTo(P+i*cw,y); x.lineTo(P+i*cw,y+rh1+rh2); x.stroke(); }
+  x.direction='ltr'; x.textAlign='center'; x.textBaseline='middle';
+  for(let i=0;i<17;i++){
+    const cx=P+i*cw+cw/2;
+    x.fillStyle=INK; x.font='600 44px '+M; x.fillText(r.vin[i]||'',cx,y+rh1/2+2);
+    x.fillStyle=GRAY; x.font='400 17px '+F; x.fillText(String(i+1),cx,y+rh1+rh2/2+1);
+  }
+  y+=rh1+rh2+36;
+  // النتيجة
+  const ok=r.status==='ok';
+  const RC=ok?'#1D5E3C':'#B3261E';
+  x.lineWidth=3; x.strokeStyle=RC; x.strokeRect(P,y,W-2*P,86);
+  x.direction='rtl'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillStyle=RC; x.font='700 42px '+F;
+  x.fillText(ok?'اجتاز التحقق':'لم يجتز التحقق',W/2,y+45);
+  y+=86;
+  if(img){ y+=36; x.drawImage(img,(W-iw)/2,y,iw,ih); x.lineWidth=1.5; x.strokeStyle=LINE; x.strokeRect((W-iw)/2,y,iw,ih); }
+  return c.toDataURL('image/png');
+}
+function cardPhotoUrl(r){
+  if(EXTRA) return EXTRA;
+  return (PHOTO&&PHOTO.vin===r.vin)?PHOTO.url:null;
+}
+let CARD=null;   // الرقم المعروض في نافذة البطاقة (من فحص رقم واحد أو من القائمة)
+let CARD_LIST=null;   // قائمة الأرقام عند إنشاء بطاقة القائمة كاملة
+const LIST_MAX=200;
+async function buildListCard(rows){
+  try{ await document.fonts.ready; }catch(e){}
+  const F="'IBM Plex Sans Arabic',Tahoma,sans-serif", M="'IBM Plex Mono',Menlo,Consolas,monospace";
+  const W=1200, P=48, INK='#1A1A1A', GRAY='#6B6B6B', LINE='#9A9A9A', RH=60, HH=58;
+  const H=P+50+24+HH+rows.length*RH+P;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+  let y=P;
+  x.direction='rtl'; x.textAlign='right'; x.textBaseline='top'; x.fillStyle=INK;
+  x.font='600 34px '+F; x.fillText('نتيجة فحص أرقام الشاصي ('+rows.length+')',W-P,y);
+  y+=50; x.fillStyle=LINE; x.fillRect(P,y,W-2*P,1.5);
+  y+=24;
+  // الأعمدة من اليمين: # | رقم الشاصي | النتيجة
+  const cN=90, cV=640, cR=W-2*P-cN-cV;
+  const xN=W-P-cN, xV=xN-cV, xR=P;
+  x.fillStyle='#EDEDED'; x.fillRect(P,y,W-2*P,HH);
+  x.lineWidth=1.5; x.strokeStyle=LINE;
+  x.strokeRect(P,y,W-2*P,HH+rows.length*RH);
+  [xN,xV].forEach(cx=>{x.beginPath();x.moveTo(cx,y);x.lineTo(cx,y+HH+rows.length*RH);x.stroke();});
+  x.textBaseline='middle'; x.textAlign='center'; x.direction='rtl'; x.fillStyle=INK; x.font='600 26px '+F;
+  x.fillText('#',xN+cN/2,y+HH/2); x.fillText('رقم الشاصي',xV+cV/2,y+HH/2); x.fillText('النتيجة',xR+cR/2,y+HH/2);
+  y+=HH;
+  rows.forEach((r,i)=>{
+    x.beginPath(); x.moveTo(P,y); x.lineTo(W-P,y); x.stroke();
+    const cy=y+RH/2;
+    x.direction='ltr'; x.textAlign='center'; x.fillStyle=GRAY; x.font='400 24px '+F; x.fillText(String(i+1),xN+cN/2,cy);
+    x.fillStyle=INK; x.font='600 32px '+M; x.fillText(r.vin,xV+cV/2,cy);
+    x.direction='rtl';
+    const t=r.status==='ok'?['اجتاز التحقق','#1D5E3C']:r.status==='bad'?['لم يجتز التحقق','#B3261E']:['تحقق من الإدخال','#8A5A00'];
+    x.fillStyle=t[1]; x.font='700 28px '+F; x.fillText(t[0],xR+cR/2,cy);
+    y+=RH;
+  });
+  return c.toDataURL('image/png');
+}
+async function renderCard(){
+  $('cardOpts').hidden=!!CARD_LIST;
+  if(CARD_LIST){
+    const png=await buildListCard(CARD_LIST);
+    $('cardImg').src=png; $('cardSave').href=png; $('cardSave').download='VIN_List_'+CARD_LIST.length+'.png';
+    return;
+  }
+  const r=CARD; if(!r) return;
+  const url=$('cardPhoto').checked?cardPhotoUrl(r):null;
+  const has=!!cardPhotoUrl(r);
+  $('cardPhoto').disabled=!has;
+  $('cardMsg').textContent=has?'':'لا توجد صورة لهذا الرقم. يمكنك إرفاق صورة الرقم من المركبة.';
+  const png=await buildCard(r,url);
+  $('cardImg').src=png; $('cardSave').href=png; $('cardSave').download='VIN_'+r.vin+'.png';
+}
+function openCard(r){
+  if(!r||!(r.status==='ok'||r.status==='bad')) return;
+  CARD=r; CARD_LIST=null; EXTRA=null; $('cardPhoto').checked=true; $('cardMsg').textContent='';
+  $('cardDlg').querySelector('h2').textContent='بطاقة النتيجة';
+  renderCard().then(()=>$('cardDlg').showModal());
+  if(!Object.prototype.hasOwnProperty.call(REG,r.vin)){
+    REG[r.vin]=r.seen||null;   // مؤقتاً إلى أن يرد الخادم
+    call('registerVin',[TOKEN,r.vin],res=>{ REG[r.vin]=res.prev||null; if(cur&&cur.vin===r.vin) drawSeen(cur); },
+      m=>{ delete REG[r.vin]; $('cardMsg').textContent='تعذّر تسجيل الرقم في السجل: '+m; });
+  }
+}
+$('btnCard').addEventListener('click',()=>openCard(cur));
+function openListCard(){
+  if(!lastBatch.length) return;
+  const rows=lastBatch.slice(0,LIST_MAX);
+  $('cardDlg').querySelector('h2').textContent='بطاقة النتيجة';
+  CARD=null; CARD_LIST=rows; EXTRA=null; $('cardMsg').textContent=lastBatch.length>LIST_MAX?('تعرض البطاقة أول '+LIST_MAX+' رقم فقط. افحص الباقي في قائمة ثانية.'):'';
+  renderCard().then(()=>$('cardDlg').showModal());
+  const todo=[...new Set(rows.filter(r=>(r.status==='ok'||r.status==='bad')&&!Object.prototype.hasOwnProperty.call(REG,r.vin)).map(r=>r.vin))];
+  if(!todo.length) return;
+  todo.forEach(v=>{ const r=rows.find(x=>x.vin===v); REG[v]=(r&&r.seen)||null; });
+  call('registerVins',[TOKEN,todo],res=>{ todo.forEach(v=>{ REG[v]=res[v]||null; }); drawBatch(); if(cur) drawSeen(cur); },
+    m=>{ todo.forEach(v=>delete REG[v]); drawBatch(); $('cardMsg').textContent='تعذّر تسجيل الأرقام في السجل: '+m; });
+  drawBatch();
+}
+$('listCard').addEventListener('click',openListCard);
+$('cardPhoto').addEventListener('change',renderCard);
+async function cardPicHandler(e){
+  const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
+  try{ const cv=await shrink(file,1600); EXTRA=cv.toDataURL('image/jpeg',0.85); $('cardPhoto').checked=true; renderCard(); }
+  catch(err){ $('cardMsg').textContent='تعذّر فتح الصورة. جرّب صورة أخرى.'; }
+}
+$('cardPicIn').addEventListener('change',cardPicHandler);
+$('cardCamIn').addEventListener('change',cardPicHandler);
+$('cardClose').addEventListener('click',()=>$('cardDlg').close());
+// زر المشاركة: يفتح قائمة المشاركة في الجهاز (فيها «حفظ الصورة» في iOS)
+function cardFile(){
+  const src=$('cardImg').src; if(!src||src.indexOf('data:image/png')!==0) return null;
+  const bin=atob(src.split(',')[1]), u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  return new File([u],($('cardSave').download||'VIN_Result.png'),{type:'image/png'});
+}
+(function(){
+  try{
+    const t=new File([new Uint8Array([0])],'t.png',{type:'image/png'});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[t]})) $('cardShare').hidden=false;
+  }catch(e){}
+})();
+$('cardShare').addEventListener('click',async()=>{
+  const f=cardFile(); if(!f) return;
+  try{ await navigator.share({files:[f]}); }
+  catch(e){
+    if(e&&e.name==='AbortError') return;
+    $('cardShare').hidden=true;
+    $('cardMsg').textContent='المشاركة غير متاحة هنا. اضغط مطولاً على البطاقة واختر «حفظ الصورة».';
+  }
+});
+ 
+const PILL={ok:['p-ok','اجتاز التحقق'],bad:['p-bad','لم يجتز التحقق'],len:['p-warn','تحقق من الإدخال']};
+const order={bad:0,len:1,ok:2};
+let lastBatch=[];
+// يفصل الأرقام عند أي فاصل، بما فيه الرموز المخفية (اتجاه النص، المسافات الخاصة) التي تأتي مع النسخ من الجداول والرسائل
+function splitList(txt){
+  return String(txt||'').replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x660))
+    .split(/[^A-Za-z0-9]+/).map(t=>t.toUpperCase()).filter(t=>t.length>=10)
+    // أرقام ملتصقة بدون أي فاصل (34 أو 51 خانة...): تُقسم كل 17 خانة
+    .flatMap(t=>(t.length>17&&t.length%17===0)?t.match(/.{17}/g):[t]);
+}
+function runBatch(){
+  const items=splitList($('batchIn').value).slice(0,1000);
+  if(items.length) $('batchIn').value=items.join('\n');   // ترتيب المربع: رقم في كل سطر
+  if(!items.length){ lastBatch=[]; drawBatch(); return; }
+  $('counts').textContent='جارٍ الفحص…';
+  call('check',[TOKEN,items,BSRC],res=>{ syncReg(res); lastBatch=res; drawBatch(); },()=>{ $('counts').textContent='تعذّر الفحص، تحقق من اتصال الإنترنت.'; });
+}
+function drawBatch(){
+  const n={ok:0,bad:0,len:0}; lastBatch.forEach(r=>n[r.status]++);
+  $('counts').innerHTML=['bad','ok','len'].map(k=>'<span class="pill '+PILL[k][0]+'">'+PILL[k][1]+': '+n[k]+'</span>').join('');
+  const nSeen=lastBatch.filter(r=>priorSeen(r)).length;
+  if(nSeen) $('counts').innerHTML+='<span class="pill p-warn">سبق تسجيله: '+nSeen+'</span>';
+  let h='<tr><th>#</th><th>رقم الشاصي</th><th>النتيجة</th><th>دولة الصانع</th><th>السنة</th><th>سبق تسجيله</th><th>البطاقة</th></tr>';
+  const sorted=lastBatch.map((r,i)=>({r,i})).sort((a,b)=>order[a.r.status]-order[b.r.status]||a.i-b.i);
+  sorted.forEach(({r,i})=>{
+    const p=PILL[r.status], s=priorSeen(r);
+    h+='<tr><td>'+(i+1)+'</td><td class="vincol"></td><td><span class="pill '+p[0]+'">'+p[1]+'</span></td><td>'+r.region+'</td><td>'+(r.year?r.yearText:'—')+'</td><td>'+(s?'<span class="pill p-warn">'+s.n+' · '+s.first+'</span>':'—')+((s||Object.prototype.hasOwnProperty.call(REG,r.vin))?((s&&s.req&&!(ME&&ME.admin))?' <span class="pill p-na">طلب إزالة قيد المراجعة</span>':' <button type="button" class="sm danger unregbtn">'+(ME&&ME.admin?'إزالة':'طلب إزالة')+'</button>'):'')+'</td><td>'+((r.status==='ok'||r.status==='bad')?'<button type="button" class="sm cardbtn">بطاقة</button>':'—')+'</td></tr>';
+  });
+  const t=$('batchTbl'); t.innerHTML=h;
+  [...t.querySelectorAll('td.vincol')].forEach((td,k)=>td.textContent=sorted[k].r.vin);
+  [...t.querySelectorAll('tr')].slice(1).forEach((tr,k)=>{ const b=tr.querySelector('.cardbtn'); if(b){ const r=sorted[k].r; b.onclick=()=>{ openCard(r); b.textContent='✓ بطاقة'; }; if(Object.prototype.hasOwnProperty.call(REG,r.vin)) b.textContent='✓ بطاقة'; } const u=tr.querySelector('.unregbtn'); if(u){ const v=sorted[k].r.vin; u.onclick=()=>openUnreg(v); } });
+  $('copyMsg').textContent='';
+  $('listCard').hidden=!lastBatch.length;
+}
+function copyBatch(){
+  const txt=['رقم الشاصي\tالنتيجة\tسبق تسجيله'].concat(lastBatch.map(r=>{const s=priorSeen(r);return [r.vin,PILL[r.status][1],s?(s.n+' ('+s.first+')'):''].join('\t');})).join('\n');
+  const done=m=>$('copyMsg').textContent=m;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>done('نُسخت النتائج، ويمكن لصقها في إكسل.')).catch(()=>fallback());} else fallback();
+  function fallback(){const ta=$('batchIn');ta.value=txt;ta.focus();ta.select();done('تعذّر النسخ التلقائي: النتائج محددة في المربع، انسخها يدوياً.');}
+}
+ 
+// ---------- photo capture ----------
+function shrink(file,maxSide){
+  return new Promise((res,rej)=>{
+    const img=new Image(); const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const max=maxSide||2000; let w=img.naturalWidth,h=img.naturalHeight; const k=Math.min(1,max/Math.max(w,h));
+      const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      res(c);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'));};
+    img.src=url;
+  });
+}
+async function tryBarcode(canvas){
+  if(!('BarcodeDetector' in window)) return [];
+  try{
+    const det=new BarcodeDetector();
+    const codes=await det.detect(canvas);
+    return codes.map(c=>clean(c.rawValue)).filter(v=>/^[A-Z0-9]{17}$/.test(v));
+  }catch(e){return [];}
+}
+function useCandidate(v){ if(PHOTO) PHOTO.vin=v; SRC='photo'; $('vin').value=v; $('ocrPick').hidden=true; requestSingle(); $('ocrMsg').textContent='تم إدخال الرقم المستخرج. طابقه حرفاً حرفاً مع الرقم على المركبة.'; }
+function showCandidates(list){
+  const box=$('ocrPick'); box.innerHTML='';
+  if(list.length===1){ useCandidate(list[0]); return; }
+  box.append('اختر الرقم الصحيح:');
+  list.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';const s=document.createElement('span');s.className='ltr';s.textContent=v;b.append(s);b.onclick=()=>useCandidate(v);box.append(b);});
+  box.hidden=false;
+  $('ocrMsg').textContent='وُجد أكثر من رقم في الصورة.';
+}
+async function handlePhoto(e){
+  const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
+  const msg=$('ocrMsg'); $('ocrPick').hidden=true;
+  msg.textContent='جارٍ قراءة الرقم من الصورة…';
+  try{
+    const canvas=await shrink(file);
+    PHOTO={url:(await shrink(file,1600)).toDataURL('image/jpeg',0.85),vin:null};
+    const bc=await tryBarcode(canvas);
+    if(bc.length){ showCandidates([...new Set(bc)]); return; }
+    const data=canvas.toDataURL('image/jpeg',0.85).split(',')[1];
+    call('ocr',[TOKEN,data],list=>{
+      if(!list||!list.length){ msg.textContent='لم يُعثر على رقم شاصي واضح في الصورة. قرّب الكاميرا من الرقم، وتجنب الانعكاس، أو أدخله يدوياً.'; return; }
+      showCandidates(list);
+    },()=>{ msg.textContent='تعذّرت قراءة الصورة. تحقق من الاتصال أو أدخل الرقم يدوياً.'; });
+  }catch(err){ msg.textContent='تعذّر فتح الصورة. جرّب صورة أخرى.'; }
+}
+$('picIn').addEventListener('change',handlePhoto);
+$('camIn').addEventListener('change',handlePhoto);
+async function handleBatchPhoto(e){
+  const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
+  const msg=$('batchOcrMsg'); msg.textContent='جارٍ قراءة الأرقام من الصورة…';
+  try{
+    const canvas=await shrink(file,2600);
+    const data=canvas.toDataURL('image/jpeg',0.8).split(',')[1];
+    call('ocrAll',[TOKEN,data],list=>{
+      if(!list||!list.length){ msg.textContent='لم يُعثر على أرقام شاصي واضحة في الصورة. صوّر الجدول بإضاءة جيدة ومن مسافة أقرب، أو صوّره على أجزاء.'; return; }
+      const ta=$('batchIn');
+      const have=splitList(ta.value);
+      const add=list.filter(v=>have.indexOf(v)<0);
+      ta.value=have.concat(add).join('\n'); BSRC='listphoto';
+      msg.textContent='أُضيف '+add.length+' رقم من الصورة. طابق الأرقام مع الجدول الأصلي قبل الاعتماد على النتائج، فقد تُقرأ بعض الخانات خطأ أو يفوت رقم.';
+      runBatch();
+    },()=>{ msg.textContent='تعذّرت قراءة الصورة. تحقق من الاتصال أو ألصق الأرقام يدوياً.'; });
+  }catch(err){ msg.textContent='تعذّر فتح الصورة. جرّب صورة أخرى.'; }
+}
+$('picBatch').addEventListener('change',handleBatchPhoto);
+ 
+const NH=[['Make','الصانع'],['Model','الطراز'],['ModelYear','سنة الموديل'],['Series','الفئة'],['Trim','المستوى'],['BodyClass','نوع الهيكل'],['EngineCylinders','عدد الأسطوانات'],['DisplacementL','سعة المحرك (لتر)'],['FuelTypePrimary','نوع الوقود'],['DriveType','نظام الدفع'],['PlantCountry','بلد التجميع'],['Manufacturer','الشركة المصنعة']];
+async function decodeNHTSA(){
+  const vin=$('lookup').dataset.vin; if(!vin) return;
+  const out=$('nhtsaOut'), msg=$('lkMsg');
+  msg.textContent='جارٍ الاستعلام من NHTSA…'; out.innerHTML='';
+  const page='https://vpic.nhtsa.dot.gov/decoder/Decoder?VIN='+encodeURIComponent(vin);
+  try{
+    const res=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+encodeURIComponent(vin)+'?format=json');
+    const j=await res.json(); const d=(j.Results||[])[0]||{};
+    let h='';
+    NH.forEach(([k,ar])=>{const v=(d[k]||'').trim(); if(v&&v!=='Not Applicable') h+='<tr><td>'+ar+'</td><td class="nhv"></td></tr>';});
+    if(!h){ msg.textContent='لم تُرجع NHTSA بيانات لهذا الرقم.'; return; }
+    out.innerHTML='<table>'+h+'</table>';
+    const vals=NH.map(([k])=>(d[k]||'').trim()).filter(v=>v&&v!=='Not Applicable');
+    out.querySelectorAll('td.nhv').forEach((td,i)=>td.textContent=vals[i]);
+    msg.textContent='المصدر: قاعدة بيانات NHTSA (vPIC)، وهي بيانات المصنع للطراز وليست سجل المركبة.';
+    if(cur&&cur.vin===vin&&cur.status==='bad'){
+      const w=document.createElement('div'); w.className='verdict v-bad'; w.style.marginBottom='8px';
+      w.innerHTML='<span class="v" style="font-size:16px">تنبيه: الرقم لم يجتز التحقق</span><p></p>';
+      w.querySelector('p').textContent='ظهور بيانات لا يعني أن الرقم صحيح أو أنه يعود لمركبة حقيقية. هذه بيانات عامة للطراز تُستنتج من رموز الرقم، ولا تتحقق من المركبة نفسها. استخدمها فقط لمقارنة الطراز بالمركبة التي أمامك.';
+      out.prepend(w);
+    }
+  }catch(e){
+    msg.innerHTML=''; msg.append('تعذّر الاستعلام من داخل الأداة. ');
+    const a=document.createElement('a'); a.href=page; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='افتح صفحة NHTSA مباشرة'; msg.append(a);
+  }
+}
+$('lkDecode').addEventListener('click',decodeNHTSA);
+$('vin').addEventListener('input',()=>{ SRC='manual'; $('ocrMsg').textContent=''; if(OBDR&&clean($('vin').value)!==OBDR.stamped){ OBDR=null; drawObd(); } requestSingle(); });
+$('clear').addEventListener('click',()=>{$('vin').value='';FIX=[];OBDR=null;drawObd();$('ocrMsg').textContent='';$('ocrPick').hidden=true;requestSingle();$('vin').focus();});
+$('runBatch').addEventListener('click',runBatch);
+$('copyBatch').addEventListener('click',copyBatch);
+function show(which){
+  ['single','batch','obd','admin','stats'].forEach(k=>{$(k).hidden=k!==which;$('tab-'+k).setAttribute('aria-selected',String(k===which));});
+  try{localStorage.setItem('vintab',which)}catch(e){}
+}
+$('tab-single').addEventListener('click',()=>show('single'));
+$('tab-batch').addEventListener('click',()=>show('batch'));
+$('tab-admin').addEventListener('click',()=>{show('admin');loadUsers();loadReqs();});
+$('tab-obd').addEventListener('click',()=>show('obd'));
+$('tab-stats').addEventListener('click',()=>{show('stats');loadStats();});
+$('btnObd').addEventListener('click',()=>{ if(cur&&(cur.status==='ok'||cur.status==='bad')) openObd(cur.vin); else { $('obdErr').textContent='أدخل الرقم المتواجد على المركبة في تبويب «فحص رقم واحد» أولاً، ثم اضغط «مطابقة مع كمبيوتر المركبة (OBD)».'; } });
+ 
+ 
+
+// ---------- مطابقة الرقم المتواجد على المركبة مع كمبيوتر المركبة (OBD) ----------
+// الرقم المتواجد على المركبة يُدخل ويُفحص في الأداة أولاً، ثم يُرسل للقارئ، ويرجع القارئ بالرقم الإلكتروني للمطابقة.
+const VINRE=/^[A-HJ-NPR-Z0-9]{17}$/;
+let OBDR=null;   // {stamped, vin, ecus:[{n,vin}], proto, dev, ts}
+// ----- قارئ OBD داخل التطبيق (Web Bluetooth، أندرويد + Chrome) -----
+const OBD_SERVICES=['0000fff0-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','000018f0-0000-1000-8000-00805f9b34fb','0000ffb0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
+const ECUN={'7E8':'وحدة المحرك (ECM)','7E9':'وحدة ناقل الحركة (TCM)'};
+let BLE={wr:null,buf:'',waiter:null,dev:null,busy:false};
+const olog=t=>{ $('obdLogTxt').textContent+=t+'\n'; };
+const ost=t=>{ $('obdSt').textContent=t; };
+function bleData(e){ const s=new TextDecoder().decode(e.target.value); BLE.buf+=s;
+  if(BLE.buf.indexOf('>')>=0&&BLE.waiter){ const out=BLE.buf.replace('>',''); BLE.buf=''; const w=BLE.waiter; BLE.waiter=null; w(out); } }
+function bleSend(cmd,ms){
+  return new Promise(async res=>{
+    BLE.buf=''; BLE.waiter=res;
+    setTimeout(()=>{ if(BLE.waiter){ BLE.waiter=null; res(BLE.buf+' [TIMEOUT]'); } }, ms||4000);
+    const data=new TextEncoder().encode(cmd+'\r'), wr=BLE.wr;
+    for(let i=0;i<data.length;i+=20){ const ch=data.slice(i,i+20); if(wr.properties.writeWithoutResponse) await wr.writeValueWithoutResponse(ch); else await wr.writeValue(ch); }
+    olog('> '+cmd);
+  }).then(r=>{ olog('< '+r.replace(/\r/g,' | ').trim()); return r; });
+}
+function hexTxt(hex){ let t=''; for(let i=0;i+1<hex.length;i+=2){ const c=parseInt(hex.substr(i,2),16); t+=(c>=48&&c<=57)||(c>=65&&c<=90)?String.fromCharCode(c):'.'; } return t; }
+function hexToVin(hex){ const m=hexTxt(hex).match(/[A-HJ-NPR-Z0-9]{17}/); return m?m[0]:null; }
+function parseVinResp(raw){
+  let hex='';
+  raw.toUpperCase().split(/[\r\n]+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    l=l.replace(/\s+/g,'');
+    if(/^[0-9A-F]{1,3}$/.test(l)) return;
+    if(/^[0-9A-F]:/.test(l)) l=l.slice(2); else if(/^4902[0-9A-F]{2}/.test(l)) l=l.slice(6);
+    if(/^[0-9A-F]+$/.test(l)) hex+=l;
+  });
+  return hexToVin(hex);
+}
+function parseEcus(raw){
+  const by={};
+  raw.toUpperCase().split(/[\r\n]+/).map(l=>l.replace(/\s+/g,'')).filter(Boolean).forEach(l=>{
+    let h,d;
+    if(/^18DAF1[0-9A-F]{2}/.test(l)){ h=l.slice(0,8); d=l.slice(8); } else if(/^7E[8-F]/.test(l)){ h=l.slice(0,3); d=l.slice(3); } else return;
+    if(!/^[0-9A-F]+$/.test(d)) return;
+    const t=d[0]; if(t==='0') d=d.slice(2); else if(t==='1') d=d.slice(4); else if(t==='2') d=d.slice(2); else return;
+    by[h]=(by[h]||'')+d;
+  });
+  return Object.keys(by).sort().map(h=>({n:ECUN[h]||(h.length===8?'وحدة '+h.slice(6):'وحدة '+h), vin:hexToVin(by[h].replace(/^490201/,''))})).filter(e=>e.vin);
+}
+async function openObd(stamped){
+  $('obdErr').textContent='';
+  if(!ME||!ME.obd){ $('obdErr').textContent='ليس لديك صلاحية استخدام قارئ OBD. راجع مسؤول الأداة.'; return; }
+  if(BLE.busy) return;
+  $('obdLogTxt').textContent=''; ost('اختر جهاز OBD من القائمة…');
+  if(!navigator.bluetooth){ ost('هذا الجهاز لا يدعم القراءة عبر البلوتوث من المتصفح. استخدم جهاز أندرويد مع Chrome.'); $('obdDlg').showModal(); return; }
+  BLE.busy=true;
+  let req;
+  try{ req=navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SERVICES}); }   // يجب أن يُستدعى مباشرة بعد الضغط
+  catch(e){ BLE.busy=false; ost('تعذّر فتح البحث عن الأجهزة: '+e.message); $('obdDlg').showModal(); return; }
+  $('obdDlg').showModal();
+  try{
+    BLE.dev=await req; olog('device: '+BLE.dev.name);
+    ost('جارٍ الاتصال بالجهاز…');
+    const server=await BLE.dev.gatt.connect();
+    const services=await server.getPrimaryServices();
+    const PREF_W=['0000fff2','0000ffe1','00002af1']; let nts=[];
+    for(const sv of services){
+      olog('service '+sv.uuid);
+      let chars=[]; try{ chars=await sv.getCharacteristics(); }catch(e){}
+      const ns=[],ws=[];
+      for(const c of chars){ const p=c.properties; olog('  char '+c.uuid.slice(4,8)+' '+(p.notify?'N':'')+(p.indicate?'I':'')+(p.write?'W':'')+(p.writeWithoutResponse?'w':''));
+        if(p.notify||p.indicate) ns.push(c); if(p.write||p.writeWithoutResponse) ws.push(c); }
+      if(ns.length&&ws.length){ nts=ns; BLE.wr=ws.find(c=>PREF_W.some(u=>c.uuid.startsWith(u)))||ws[0]; break; }
+    }
+    if(!nts.length||!BLE.wr){ ost('اتصل بالجهاز لكن لم يُعثر على قناة البيانات. صوّر «السجل التقني» وأرسله لمسؤول الأداة.'); return; }
+    for(const c of nts){ try{ await c.startNotifications(); c.addEventListener('characteristicvaluechanged',bleData); }catch(e){ olog('listen fail '+c.uuid.slice(4,8)); } }
+    ost('جارٍ تهيئة الجهاز…');
+    await bleSend('ATZ',6000); await bleSend('ATE0'); await bleSend('ATL0'); await bleSend('ATS0'); await bleSend('ATH0'); await bleSend('ATSP0');
+    ost('جارٍ قراءة رقم الشاصي من المركبة…');
+    let r=await bleSend('0902',10000);
+    if(/SEARCHING/.test(r)&&!/49/.test(r)) r=await bleSend('0902',10000);
+    const p=(await bleSend('ATDPN')).replace(/[^0-9A-F]/gi,'').replace(/^A(?=[0-9A-C]$)/,'');
+    const vin=parseVinResp(r), ts=new Date().toLocaleString('en-GB',{hour12:false});
+    let ecus=[];
+    if(vin&&/^[6-9]$/.test(p.slice(-1))){ try{ await bleSend('ATH1'); ecus=parseEcus(await bleSend('0902',10000)); await bleSend('ATH0'); }catch(e){ olog('ECU read: '+e); } }
+    if(vin){ ost('تمت قراءة الرقم ✓'); setObdResult({stamped,vin,ecus,ts}); setTimeout(()=>{ try{ $('obdDlg').close(); }catch(e){} },500); }
+    else if(/NO DATA|UNABLE|ERROR|STOPPED/.test(r)) ost('المركبة لم تستجب لطلب رقم الشاصي (قد لا تدعمه). تأكد أن الإشعال شغّال وأعد المحاولة.');
+    else ost('لم يُستخرج رقم من الرد. صوّر «السجل التقني» وأرسله لمسؤول الأداة.');
+  }catch(e){
+    olog('ERROR: '+e); ost(/cancel/i.test(String(e))?'أُلغي اختيار الجهاز.':'تعذّر الاتصال: '+e.message);
+  }finally{
+    try{ if(BLE.dev&&BLE.dev.gatt.connected) BLE.dev.gatt.disconnect(); }catch(e){}
+    BLE.wr=null; BLE.busy=false;
+  }
+}
+$('obdDlgClose').addEventListener('click',()=>$('obdDlg').close());
+$('btnObdMatch').addEventListener('click',()=>{ if(cur&&(cur.status==='ok'||cur.status==='bad')) openObd(cur.vin); });
+function setObdResult(d){
+  const stamped=VINRE.test(String(d.stamped||''))?d.stamped:'';
+  OBDR={stamped, vin:d.vin, ecus:(d.ecus||[]).filter(x=>x&&VINRE.test(String(x.vin||''))).slice(0,12), proto:'', dev:'', ts:String(d.ts||'')};
+  show('single'); drawObd();
+  if(stamped){ const all=[OBDR.vin].concat(OBDR.ecus.map(x=>x.vin)); call('obdLog',[TOKEN,all.every(v=>v===stamped)],()=>{},()=>{}); }
+  setTimeout(()=>{ try{ $('obdBox').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} },150);
+}
+function drawObd(){
+  const box=$('obdBox');
+  if(!OBDR){ box.hidden=true; return; }
+  box.hidden=false;
+  const m=$('obdMeta'); m.innerHTML='';
+  const add=(k,v,ltr)=>{ if(!v) return; const dt=document.createElement('dt'); dt.textContent=k; const dd=document.createElement('dd'); dd.textContent=v; if(ltr) dd.className='ltr'; m.append(dt,dd); };
+  add('الرقم الإلكتروني',OBDR.vin,true);
+  OBDR.ecus.forEach(x=>add(x.n||'وحدة',x.vin,true));
+  add('وقت القراءة',OBDR.ts,true);
+  compareStamp();
+}
+function compareStamp(){
+  const res=$('cmpRes'), rows=$('cmpRows');
+  if(!OBDR||!OBDR.stamped){ res.className='cmpres bad'; res.textContent='أدخل الرقم المتواجد على المركبة في خانة رقم الشاصي أولاً، ثم اضغط «مطابقة مع كمبيوتر المركبة (OBD)».'; rows.hidden=true; $('obdCardBtn').hidden=true; return; }
+  const b=OBDR.stamped, a=OBDR.vin, diff=[];
+  for(let i=0;i<17;i++) if(a[i]!==b[i]) diff.push(i+1);
+  const line=(lab,v,other)=>{ const div=document.createElement('div');
+    const em=document.createElement('em'); em.textContent=lab; div.append(em);
+    const dg=document.createElement('p'); dg.className='dg'; div.append(dg);
+    for(let i=0;i<17;i++){ const sp=document.createElement('span'); sp.textContent=v[i]||'·'; if(v[i]!==other[i]) sp.className='mm'; dg.append(sp); }
+    return div; };
+  $('obdCardBtn').hidden=false;
+  rows.innerHTML=''; rows.append(line('الرقم المتواجد على المركبة',b,a), line('الرقم المخزّن في كمبيوتر المركبة (OBD)',a,b)); rows.hidden=false;
+  const ecuBad=OBDR.ecus.filter(x=>x.vin!==b).length;
+  if(!diff.length&&!ecuBad){ res.className='cmpres ok'; res.textContent='✓ الرقم المتواجد على المركبة مطابق للرقم المخزّن في كمبيوتر المركبة'+(OBDR.ecus.length>1?' في جميع الوحدات ('+OBDR.ecus.length+').':'.'); }
+  else if(!diff.length){ res.className='cmpres bad'; res.textContent='✗ الرقم مطابق في وحدة وغير مطابق في '+ecuBad+(ecuBad===1?' وحدة':' وحدات')+' أخرى.'; }
+  else{ res.className='cmpres bad'; res.textContent='✗ الرقم المتواجد على المركبة غير مطابق للرقم المخزّن في كمبيوتر المركبة: '+(diff.length===1?'الخانة ':'الخانات ')+diff.join(' و ')+'.'; }
+}
+$('obdClose').addEventListener('click',()=>{ OBDR=null; drawObd(); });
+// صورة مطابقة OBD بنفس شكل صندوق المطابقة في الأداة
+async function buildObdBoxImg(o){
+  try{ await document.fonts.ready; }catch(e){}
+  const F="'IBM Plex Sans Arabic',Tahoma,sans-serif", M="'IBM Plex Mono',Menlo,Consolas,monospace";
+  const W=1000, P=56, BG='#E4E6F7', BAR='#4F59B0', BRAND='#17158B', MUT='#5E6175', FG='#1D1F33', OK='#1E7A4C', BAD='#A3262A';
+  const b=o.stamped||'', a=o.vin||'', diff=[];
+  for(let i=0;i<17;i++) if(a[i]!==b[i]) diff.push(i+1);
+  const ecuBad=(o.ecus||[]).filter(x=>x.vin!==b).length, ok=!diff.length&&!ecuBad;
+  const res=ok?'✓ الرقم المتواجد على المركبة مطابق للرقم المخزّن في كمبيوتر المركبة'+((o.ecus||[]).length>1?' في جميع الوحدات ('+o.ecus.length+').':'.')
+    :(!diff.length?'✗ الرقم مطابق في وحدة وغير مطابق في '+ecuBad+(ecuBad===1?' وحدة':' وحدات')+' أخرى.'
+    :'✗ الرقم المتواجد على المركبة غير مطابق للرقم المخزّن في كمبيوتر المركبة: '+(diff.length===1?'الخانة ':'الخانات ')+diff.join(' و ')+'.');
+  const m=document.createElement('canvas').getContext('2d');
+  const wrap=(t,font,maxW)=>{ m.font=font; const ws=t.split(' '), out=[]; let line='';
+    ws.forEach(w=>{ const tt=line?line+' '+w:w; if(m.measureText(tt).width>maxW&&line){ out.push(line); line=w; } else line=tt; }); if(line) out.push(line); return out; };
+  const RF='700 34px '+F, iw=W-2*P-10, resL=wrap(res,RF,iw);
+  const meta=[].concat((o.ecus||[]).length>1?o.ecus.map(x=>[x.n||'وحدة',x.vin]):[]).concat([['وقت القراءة',o.ts||'']]);
+  const H=P+50+20+resL.length*52+20+2*(44+74)+16+meta.length*(40+52)+P;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+  const rr=(X,Y,w,h,r)=>{ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); };
+  x.save(); rr(0,0,W,H,34); x.clip(); x.fillStyle=BG; x.fillRect(0,0,W,H); x.fillStyle=BAR; x.fillRect(W-12,0,12,H); x.restore();
+  const R=W-P-10; let y=P;
+  x.direction='rtl'; x.textAlign='right'; x.textBaseline='top';
+  x.fillStyle=BRAND; x.font='700 36px '+F; x.fillText('مطابقة الرقم مع كمبيوتر المركبة (OBD)',R,y); y+=50+20;
+  x.fillStyle=ok?OK:BAD; x.font=RF; resL.forEach(l=>{ x.fillText(l,R,y); y+=52; }); y+=20;
+  const cw=(R-P)/17;
+  const row=(lab,v,other)=>{
+    x.direction='rtl'; x.textAlign='right'; x.textBaseline='top'; x.fillStyle=MUT; x.font='400 28px '+F; x.fillText(lab,R,y); y+=44;
+    x.direction='ltr'; x.textAlign='center'; x.textBaseline='middle';
+    for(let i=0;i<17;i++){ const cx=P+i*cw+cw/2, mm=v[i]!==other[i];
+      if(mm){ x.fillStyle=BAD; rr(P+i*cw+2,y,cw-4,54,8); x.fill(); }
+      x.fillStyle=mm?'#FFFFFF':FG; x.font='500 38px '+M; x.fillText(v[i]||'·',cx,y+29); }
+    y+=74;
+  };
+  row('الرقم المتواجد على المركبة',b,a);
+  row('الرقم المخزّن في كمبيوتر المركبة (OBD)',a,b);
+  y+=16;
+  meta.forEach(([k,v])=>{
+    x.direction='rtl'; x.textAlign='right'; x.textBaseline='top'; x.fillStyle=MUT; x.font='400 28px '+F; x.fillText(k,R,y); y+=40;
+    x.direction='ltr'; x.textAlign='left'; x.fillStyle=FG; x.font='600 32px '+M; x.fillText(v,P,y); y+=52;
+  });
+  return c.toDataURL('image/png');
+}
+$('obdCardBtn').addEventListener('click',async()=>{
+  if(!OBDR||!OBDR.stamped||!OBDR.vin) return;
+  CARD=null; CARD_LIST=null; $('cardOpts').hidden=true; $('cardMsg').textContent='';
+  $('cardDlg').querySelector('h2').textContent='بطاقة المطابقة';
+  const png=await buildObdBoxImg(OBDR);
+  $('cardImg').src=png; $('cardSave').href=png; $('cardSave').download='VIN_OBD_'+OBDR.stamped+'.png';
+  $('cardDlg').showModal();
+});
+
+// ---------- الإحصائيات (للمسؤول) ----------
+let ST=null, ST_R='all';
+const SRCN={manual:'إدخال يدوي',photo:'من صورة',list:'قائمة',listphoto:'قائمة من صورة'};
+const RNGN={month:'هذا الشهر','3m':'آخر 3 أشهر',year:'هذه السنة',all:'منذ البداية'};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtN=n=>Number(n||0).toLocaleString('en-US');
+function loadStats(){
+  $('stMsg').textContent='جارٍ حساب الإحصائيات…';
+  call('adminStats',[TOKEN,ST_R],d=>{ ST=d; drawStats(); },m=>{ $('stMsg').textContent=m; });
+}
+$('stRange').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-r]'); if(!b) return;
+  ST_R=b.dataset.r; $('stRange').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); loadStats();
+});
+function stKpis(d){
+  return [['إجمالي الأرقام المفحوصة',fmtN(d.total),'رقم واحد وقوائم','var(--accent)'],
+    ['لم يجتز التحقق',d.badPct+'%',fmtN(d.bad)+' رقم أُحيل للفحص الفني','#E3893B'],
+    ['أرقام مكررة مكتشفة',fmtN(d.dups),'سبق تسجيلها في السجل','var(--bad)'],
+    ['بطاقات نتيجة',fmtN(d.cards),'أُنشئت للتقارير','var(--ok)'],
+    ['المستخدمون النشطون',fmtN(d.active),'من أصل '+fmtN(d.usersAll),'var(--na)'],
+    ['أكبر قائمة',fmtN(d.maxList),'رقم في فحص واحد','var(--accent)']];
+}
+function drawStats(){
+  const d=ST; if(!d) return;
+  $('stMsg').textContent=(d.total||d.cards)?('الفترة: '+RNGN[d.range]+' · آخر تحديث '+d.at+(d.since?' · بداية التسجيل '+d.since:'')):'لا توجد بيانات بعد لهذه الفترة. تبدأ الإحصائيات من تاريخ تحديث الأداة.';
+  $('stKpis').innerHTML=stKpis(d).map(k=>`<div class="st-kpi" style="border-top-color:${k[3]}"><span>${k[0]}</span><b>${k[1]}</b><span>${esc(k[2])}</span></div>`).join('');
+  const mx=Math.max(1,...d.months.map(m=>m.ok+m.bad));
+  $('stBars').innerHTML=d.months.map(m=>`<div class="st-col"><small>${fmtN(m.ok+m.bad)}</small><div class="st-stack"><div style="height:${Math.round(m.bad/mx*150)}px;background:#E3893B"></div><div style="height:${Math.round(m.ok/mx*150)}px;background:var(--accent)"></div></div></div>`).join('')||'<span class="hint" style="margin:auto">لا توجد بيانات</span>';
+  $('stLbls').innerHTML=d.months.map(m=>`<span>${esc(m.name)}</span>`).join('');
+  const mm=Math.max(1,...d.makers.map(m=>m.v));
+  $('stMakers').innerHTML=d.makers.map(m=>`<div class="st-hbar"><div class="r"><b>${esc(m.n)}</b><span>${fmtN(m.v)}</span></div><div class="st-track"><i style="width:${Math.round(m.v/mm*100)}%"></i></div></div>`).join('')||'<span class="hint">لا توجد بيانات</span>';
+  const st=Object.values(d.src).reduce((a,b)=>a+b,0)||1;
+  $('stSrc').innerHTML=Object.keys(SRCN).map(k=>`<div class="st-hbar"><div class="r"><b>${SRCN[k]}</b><span>${fmtN(d.src[k])} (${Math.round(d.src[k]*100/st)}%)</span></div><div class="st-track"><i style="width:${Math.round(d.src[k]*100/st)}%"></i></div></div>`).join('');
+  $('stUsers').innerHTML='<tr><th>المستخدم</th><th>الأرقام المفحوصة</th><th>بطاقات النتيجة</th><th>آخر استخدام</th></tr>'+
+    (d.users.map(u=>`<tr><td>${esc(u.n)}</td><td>${fmtN(u.c)}</td><td>${fmtN(u.k)}</td><td>${esc(u.last)}</td></tr>`).join('')||'<tr><td colspan="4">لا يوجد نشاط</td></tr>');
+}
+$('stCsv').addEventListener('click',()=>{
+  const d=ST; if(!d) return;
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"', L=[];
+  L.push([q('إحصائيات أداة التحقق من رقم الشاصي'),q(RNGN[d.range]),q(d.at)].join(','));
+  L.push(''); stKpis(d).forEach(k=>L.push([q(k[0]),q(k[1])].join(',')));
+  L.push(''); L.push([q('الشهر'),q('اجتاز التحقق'),q('لم يجتز التحقق'),q('المجموع')].join(','));
+  d.months.forEach(m=>L.push([q(m.name),m.ok,m.bad,m.ok+m.bad].join(',')));
+  L.push(''); L.push([q('الصانع'),q('عدد الأرقام')].join(',')); d.makers.forEach(m=>L.push([q(m.n),m.v].join(',')));
+  L.push(''); L.push([q('طريقة الإدخال'),q('العدد')].join(',')); Object.keys(SRCN).forEach(k=>L.push([q(SRCN[k]),d.src[k]||0].join(',')));
+  L.push(''); L.push([q('المستخدم'),q('الأرقام المفحوصة'),q('بطاقات النتيجة'),q('آخر استخدام')].join(','));
+  d.users.forEach(u=>L.push([q(u.n),u.c,u.k,q(u.last)].join(',')));
+  const blob=new Blob(['﻿'+L.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='VIN_Tool_Stats.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+});
+async function buildStatsImg(d){
+  try{ await document.fonts.ready; }catch(e){}
+  const W=1400, F="'IBM Plex Sans Arabic',Tahoma,sans-serif";
+  const c=document.createElement('canvas'), H=1180; c.width=W; c.height=H; const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.direction='rtl'; x.textBaseline='middle';
+  x.fillStyle='#17158B'; x.fillRect(0,0,W,120);
+  x.fillStyle='#fff'; x.textAlign='right'; x.font='700 40px '+F; x.fillText('إحصائيات أداة التحقق من رقم الشاصي',W-50,52);
+  x.font='400 24px '+F; x.fillText('الفترة: '+RNGN[d.range]+'   ·   '+d.at,W-50,95);
+  const K=stKpis(d), kw=(W-100-5*20)/6;
+  K.forEach((k,i)=>{ const kx=W-50-(i+1)*kw-i*20, ky=150;
+    x.fillStyle='#F2F4F6'; x.fillRect(kx,ky,kw,150); x.fillStyle=['#4F59B0','#E3893B','#A3262A','#1E7A4C','#4A5563','#17158B'][i]; x.fillRect(kx,ky,kw,6);
+    x.textAlign='center'; x.fillStyle='#5B6776'; x.font='600 20px '+F; x.fillText(k[0],kx+kw/2,ky+40);
+    x.fillStyle='#16202B'; x.font='700 46px '+F; x.fillText(k[1],kx+kw/2,ky+95); });
+  // months chart
+  x.textAlign='right'; x.fillStyle='#16202B'; x.font='700 28px '+F; x.fillText('الفحوص حسب الشهر',W-50,350);
+  const ms=d.months, cx0=60, cw=W-120, base=700, ch=280, mx=Math.max(1,...ms.map(m=>m.ok+m.bad));
+  x.strokeStyle='#D8DEE5'; x.beginPath(); x.moveTo(cx0,base); x.lineTo(cx0+cw,base); x.stroke();
+  const slot=ms.length?cw/ms.length:cw, bw=Math.min(70,slot*0.6);
+  ms.forEach((m,i)=>{ const bx=cx0+i*slot+(slot-bw)/2, ho=m.ok/mx*ch, hb=m.bad/mx*ch;
+    x.fillStyle='#4F59B0'; x.fillRect(bx,base-ho,bw,ho); x.fillStyle='#E3893B'; x.fillRect(bx,base-ho-hb,bw,hb);
+    x.textAlign='center'; x.fillStyle='#16202B'; x.font='700 20px '+F; x.fillText(fmtN(m.ok+m.bad),bx+bw/2,base-ho-hb-18);
+    x.fillStyle='#5B6776'; x.font='400 19px '+F; x.fillText(m.name,bx+bw/2,base+24); });
+  // makers + users
+  x.textAlign='right'; x.fillStyle='#16202B'; x.font='700 28px '+F; x.fillText('حسب الصانع',W-50,780); x.fillText('المستخدمون',W/2-30,780);
+  const mm=Math.max(1,...d.makers.map(m=>m.v));
+  d.makers.slice(0,7).forEach((m,i)=>{ const y=825+i*48; x.textAlign='right'; x.fillStyle='#16202B'; x.font='600 21px '+F; x.fillText(m.n,W-50,y);
+    x.fillStyle='#E4E6F7'; x.fillRect(W/2+40,y-9,W/2-300,18); x.fillStyle='#4F59B0'; x.fillRect(W/2+40+(W/2-300)*(1-m.v/mm),y-9,(W/2-300)*m.v/mm,18);
+    x.textAlign='left'; x.fillStyle='#5B6776'; x.font='400 19px '+F; x.fillText(fmtN(m.v),W/2+40-60,y); });
+  d.users.slice(0,7).forEach((u,i)=>{ const y=825+i*48; x.textAlign='right'; x.fillStyle='#16202B'; x.font='600 21px '+F; x.fillText(u.n,W/2-30,y);
+    x.textAlign='left'; x.fillStyle='#5B6776'; x.font='400 20px '+F; x.fillText(fmtN(u.c)+' فحص · '+fmtN(u.k)+' بطاقة',50,y); });
+  x.textAlign='center'; x.fillStyle='#8A96A5'; x.font='400 18px '+F; x.fillText('لا تتضمن الإحصائيات أرقام الشاصي ولا بيانات القضايا',W/2,H-30);
+  return c.toDataURL('image/png');
+}
+$('stImg').addEventListener('click',async()=>{
+  if(!ST) return;
+  CARD=null; CARD_LIST=null; $('cardOpts').hidden=true; $('cardMsg').textContent='';
+  $('cardDlg').querySelector('h2').textContent='الإحصائيات';
+  const png=await buildStatsImg(ST);
+  $('cardImg').src=png; $('cardSave').href=png; $('cardSave').download='VIN_Tool_Stats.png';
+  $('cardDlg').showModal();
+});
+ 
+// ---------- login / session ----------
+function signedIn(r){
+  ME=r; $('lead').hidden=false; $('login').hidden=true; $('app').hidden=false; $('userbar').hidden=false;
+  $('uname').textContent=r.name; $('uavatar').textContent=(String(r.name).trim().replace(/^(النقيب|الملازم|ملازم|نقيب|الرائد|رائد|المقدم|مقدم|العقيد|عقيد|م\.|مهندس)\s+/,'')[0]||''); $('tab-admin').hidden=!r.admin; $('tab-obd').hidden=!r.obd; $('tab-stats').hidden=!r.admin;
+  let t='single'; try{t=localStorage.getItem('vintab')||'single'}catch(e){}
+  if(((t==='admin'||t==='stats')&&!r.admin)||(t==='obd'&&!r.obd)) t='single';
+  show(t); if(t==='admin'){ loadUsers(); loadReqs(); } if(t==='stats') loadStats();
+  if(r.admin) loadReqCount();
+  requestSingle(); runBatch();
+}
+function signedOut(msg){
+  TOKEN=null; ME=null; try{sessionStorage.removeItem('vintok')}catch(e){}
+  $('lead').hidden=true; $('app').hidden=true; $('userbar').hidden=true; $('login').hidden=false;
+  $('lgPass').value=''; $('lgErr').textContent=msg||''; $('lgBtn').disabled=false;
+}
+$('login').addEventListener('submit',e=>{
+  e.preventDefault(); $('lgErr').textContent=''; $('lgBtn').disabled=true; $('lgBtn').textContent='جارٍ الدخول…';
+  api('login',[$('lgUser').value,$('lgPass').value]).then(r=>{
+    TOKEN=r.token; try{sessionStorage.setItem('vintok',r.token)}catch(e){}
+    $('lgBtn').disabled=false; $('lgBtn').textContent='دخول'; $('lgPass').value=''; signedIn(r);
+  }).catch(err=>{
+    $('lgBtn').disabled=false; $('lgBtn').textContent='دخول';
+    $('lgErr').textContent=netMsg((err&&err.message)||'تعذّر الدخول. تحقق من الاتصال.');
+  });
+});
+$('btnOut').addEventListener('click',()=>{ const t=TOKEN; signedOut(''); if(t) api('logout',[t]).catch(()=>{}); });
+ 
+// ---------- password dialog ----------
+let pwTarget=null;
+function openPw(target){
+  pwTarget=target; $('pwErr').textContent=''; $('pwOld').value=''; $('pwNew').value='';
+  $('pwOldF').hidden=!!target; $('pwTitle').textContent=target?('كلمة مرور جديدة للمستخدم '+target):'تغيير كلمة المرور';
+  $('pwDlg').showModal();
+}
+$('btnPw').addEventListener('click',()=>openPw(null));
+$('pwCancel').addEventListener('click',()=>$('pwDlg').close());
+$('pwForm').addEventListener('submit',e=>{
+  e.preventDefault(); $('pwErr').textContent='';
+  const nw=$('pwNew').value;
+  if(pwTarget){
+    call('adminUpdate',[TOKEN,pwTarget,'reset',nw],list=>{ $('pwDlg').close(); drawUsers(list); admMsg('','تم تعيين كلمة المرور الجديدة.'); },m=>$('pwErr').textContent=m);
+  }else{
+    call('changePassword',[TOKEN,$('pwOld').value,nw],()=>{ $('pwDlg').close(); },m=>$('pwErr').textContent=m);
+  }
+});
+ 
+// ---------- admin ----------
+function admMsg(err,ok){ $('admErr').textContent=err||''; $('admOk').textContent=ok||''; }
+// ---------- طلبات الإزالة ----------
+function setReqBadge(n){ $('tab-admin').textContent='إدارة المستخدمين'+(n?' ('+n+')':''); }
+function loadReqCount(){ if(ME&&ME.admin) call('adminPendingCount',[TOKEN],setReqBadge,()=>{}); }
+function loadReqs(){ call('adminRequests',[TOKEN],drawReqs,m=>$('reqMsg').textContent=m); }
+function drawReqs(list){
+  setReqBadge(list.length);
+  const t=$('reqTbl');
+  if(!list.length){ t.innerHTML=''; $('reqMsg').textContent='لا توجد طلبات قيد المراجعة.'; return; }
+  $('reqMsg').textContent='';
+  t.innerHTML='<tr><th>التاريخ</th><th>مقدم الطلب</th><th>الرقم</th><th>السبب</th><th>القرار</th></tr>';
+  list.forEach(q=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td class="lt"></td><td></td><td class="lt"></td><td></td><td><div class="acts"></div></td>';
+    tr.children[0].textContent=q.date; tr.children[1].textContent=q.name+' ('+q.user+')'; tr.children[2].textContent=q.vin; tr.children[3].textContent=q.reason;
+    const acts=tr.querySelector('.acts');
+    const b=(txt,ok,cls)=>{const x=document.createElement('button');x.type='button';x.className='sm'+(cls?' '+cls:'');x.textContent=txt;x.onclick=()=>decide(q.id,ok,x);acts.append(x);};
+    b('موافقة وحذف',true,'danger'); b('رفض',false);
+    t.append(tr);
+  });
+}
+function decide(id,ok,btn){
+  if(btn.dataset.arm!=='1'){ btn.dataset.arm='1'; btn.textContent=ok?'اضغط للتأكيد':'تأكيد الرفض'; setTimeout(()=>{btn.dataset.arm='';btn.textContent=ok?'موافقة وحذف':'رفض';},5000); return; }
+  call('adminDecide',[TOKEN,id,ok,''],l=>{ drawReqs(l); $('reqMsg').textContent=ok?'تمت الموافقة وحُذف الرقم من السجل.':'رُفض الطلب.'; requestSingle(); if(lastBatch.length) runBatch(); },m=>$('reqMsg').textContent=m);
+}
+function loadUsers(){ call('adminList',[TOKEN],drawUsers,m=>admMsg(m)); }
+function drawUsers(list){
+  const t=$('usersTbl');
+  t.innerHTML='<tr><th>اسم المستخدم</th><th>الاسم</th><th>الصلاحية</th><th>OBD</th><th>الحالة</th><th>آخر دخول</th><th>إجراءات</th></tr>';
+  list.forEach(u=>{
+    const tr=document.createElement('tr');
+    const st=!u.a?'<span class="pill p-bad">موقوف</span>':u.locked?'<span class="pill p-warn">مقفل مؤقتاً</span>':'<span class="pill p-ok">فعّال</span>';
+    tr.innerHTML='<td class="lt"></td><td></td><td>'+(u.adm?'مسؤول':'مستخدم')+'</td><td>'+(u.adm?'<span class="pill p-ok">✓</span>':'<button type="button" class="sm obdt">'+(u.o?'✓ مفعّلة':'منح')+'</button>')+'</td><td>'+st+'</td><td class="lt"></td><td><div class="acts"></div></td>';
+    tr.children[0].textContent=u.u; tr.children[1].textContent=u.n;
+    tr.children[5].textContent=u.last?new Date(u.last).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'—';
+    const ob=tr.querySelector('.obdt'); if(ob){ ob.title=u.o?'اضغط لسحب صلاحية OBD':'اضغط لمنح صلاحية OBD'; ob.onclick=()=>act(u.u,u.o?'obdOff':'obdOn'); }
+    const acts=tr.querySelector('.acts');
+    const b=(txt,fn,cls)=>{const x=document.createElement('button');x.type='button';x.className='sm'+(cls?' '+cls:'');x.textContent=txt;x.onclick=fn;acts.append(x);};
+    b('كلمة مرور',()=>openPw(u.u));
+    if(u.a) b('إيقاف',()=>act(u.u,'disable')); else b('تفعيل',()=>act(u.u,'enable'));
+    if(u.locked&&u.a) b('فك القفل',()=>act(u.u,'enable'));
+    b('حذف',()=>{ if(confirmDel(u.u)) act(u.u,'delete'); },'danger');
+    t.append(tr);
+  });
+}
+let delArm=null;
+function confirmDel(u){ if(delArm===u){delArm=null;return true;} delArm=u; admMsg('اضغط «حذف» مرة ثانية لتأكيد حذف '+u+'.'); setTimeout(()=>{if(delArm===u)delArm=null;},5000); return false; }
+function act(u,a){ admMsg(); call('adminUpdate',[TOKEN,u,a,''],l=>{drawUsers(l);admMsg('','تم.');},m=>admMsg(m)); }
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault(); admMsg();
+  call('adminAdd',[TOKEN,$('nuUser').value,$('nuName').value,$('nuPass').value,$('nuRole').value==='1',$('nuObd').checked],l=>{
+    drawUsers(l); admMsg('','أُضيف المستخدم. أعطه اسم المستخدم وكلمة المرور، واطلب منه تغييرها بعد أول دخول.');
+    $('nuUser').value='';$('nuName').value='';$('nuPass').value='';$('nuRole').value='0';$('nuObd').checked=false;
+  },m=>admMsg(m));
+});
+$('btnLog').addEventListener('click',()=>call('adminLogUrl',[TOKEN],url=>window.open(url,'_blank','noopener'),m=>admMsg(m)));
+ 
+// restore session within the same tab
+(function(){
+  let t=null; try{t=sessionStorage.getItem('vintok')}catch(e){}
+  if(!t) return;
+  TOKEN=t; $('lgErr').textContent='جارٍ التحقق من الجلسة…';
+  call('whoAmI',[t],r=>{ $('lgErr').textContent=''; signedIn(r); },()=>signedOut(''));
+})();
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+</script>
+</body>
+</html>
+ 
