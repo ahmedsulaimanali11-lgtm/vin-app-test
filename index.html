@@ -963,7 +963,7 @@ function bleData(e){ const s=new TextDecoder().decode(e.target.value); BLE.buf+=
 function bleSend(cmd,ms){
   return new Promise(async res=>{
     BLE.buf=''; BLE.waiter=res;
-    setTimeout(()=>{ if(BLE.waiter){ BLE.waiter=null; res(BLE.buf+' [TIMEOUT]'); } }, ms||4000);
+    setTimeout(()=>{ if(BLE.waiter===res){ BLE.waiter=null; res(BLE.buf+' [TIMEOUT]'); } }, ms||4000);
     const data=new TextEncoder().encode(cmd+'\r'), wr=BLE.wr;
     for(let i=0;i<data.length;i+=20){ const ch=data.slice(i,i+20); if(wr.properties.writeWithoutResponse) await wr.writeValueWithoutResponse(ch); else await wr.writeValue(ch); }
     olog('> '+cmd);
